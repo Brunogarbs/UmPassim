@@ -16,7 +16,7 @@ Atualizada em 31/12/2026. Protótipo clicável: https://claude.ai/artifact/7VtQX
 | Corpo | Esporte | semanal | treino | nome do esporte; praticar, alcançar uma marca ou participar de um evento (texto livre nos dois últimos) |
 | Corpo | Peso | mensal, medição | – | valor de hoje e desejado, em kg |
 | Corpo | Medidas | mensal, medição | – | uma ou mais entre cintura, quadril, braço, coxa e peito, cada uma com hoje e desejado, em cm |
-| EstudoECrescimento | Leitura | semanal | dia (0 a 7) | total de livros |
+| EstudoECrescimento | Leitura | semanal | dia (1 a 7) | total de livros |
 | EstudoECrescimento | Curso | semanal | aula | total de aulas |
 | EstudoECrescimento | Idioma, Faculdade, ProvaOuConcurso | semanal | hora | onde quer chegar |
 | Carreira | AprenderHabilidade, CrescerOndeEstou, NegocioProprio, CertificadoOuRegistro | semanal | hora | onde quer chegar |
@@ -28,7 +28,7 @@ Toda meta também tem título, porquê (opcional) e prazo. Meta semanal tem **ri
 ## 2. Ciclo, prazo e semana
 
 - O prazo sugerido é o último dia do ano do ciclo. Em dezembro, o ciclo novo é o do ano seguinte.
-- Semana vai de segunda a domingo. A primeira semana de uma meta começa na segunda-feira depois da criação, nunca antes do início do ciclo (ciclo 2027 → 04/01/2027).
+- Semana vai de segunda a domingo. A primeira semana de uma meta começa na segunda-feira depois da criação, nunca antes do início do ciclo (ciclo 2027 → 04/01/2027). Quem cria numa segunda começa na segunda seguinte.
 - O mês fecha no **último domingo** dele (janeiro/2027 → dia 31; março/2027 → dia 28).
 - Meses até o prazo: do mês de início ao mês do prazo, contando os dois. O mês de início é o da criação ou o do início do ciclo, o que vier depois (01/01/2027 a 31/12/2027 → 12).
 
@@ -39,6 +39,7 @@ Toda meta também tem título, porquê (opcional) e prazo. Meta semanal tem **ri
 - **Mês apertado** = 70% do mês normal (opção de 60%), arredondado para o real mais próximo.
 - **Dívida com juros** = Tabela Price: `falta × i ÷ (1 − (1 + i)^−n)`, arredondado para cima.
 - A cada fechamento a parcela sugerida é refeita: `(valor desejado − total guardado) ÷ meses restantes`.
+- Na dívida, a parcela é refeita sobre o **saldo**: a cada mês fechado, `saldo = saldo × (1 + i) − pago`. Com juros, aplica-se de novo a Tabela Price aos meses restantes.
 
 | Caso | Normal | Apertado |
 | --- | --- | --- |
@@ -48,6 +49,7 @@ Toda meta também tem título, porquê (opcional) e prazo. Meta semanal tem **ri
 | 40.000, guardou 3.334 em janeiro, restam 11 meses | 3.334 | – |
 | Dívida de 12.000, sem juros, 12 meses | 1.000 | 700 (70%) |
 | Dívida de 12.000, 2,5% ao mês, 12 meses | 1.170 | 819 (70%) |
+| A mesma dívida, pagou 1.170, restam 11 meses (saldo 11.130) | 1.170 | – |
 
 ## 4. Ritmo
 
@@ -66,12 +68,15 @@ Toda meta também tem título, porquê (opcional) e prazo. Meta semanal tem **ri
 
 Compare o índice sem arredondar.
 
+No dinheiro, quem guardou pelo menos o mês apertado em **todos** os meses fechados do plano fica no mínimo em `Atencao`, mesmo com índice abaixo de 0,70.
+
 | Caso | Situação |
 | --- | --- |
 | 44 de 48 treinos | NoRitmo |
 | 47 de 60 dias | Atencao |
 | 14 de 36 horas | Rever |
-| 6.000 de 10.002 | Rever |
+| 6.000 de 10.002 (2.000 por mês, apertado de 2.334) | Rever |
+| 2.000 de 3.334, apertado de 60% (2.000) | Atencao |
 
 ## 5. Pulo da semana
 
@@ -106,7 +111,11 @@ Exemplo com treino 4/3, leitura 5/2, inglês 3/1 e programação 3/1 (normal/mí
 
 Se `cabe` ≥ a parcela de `ManterValorEData`, só ela aparece (ex.: 3.800). Com 3.334, `ChegarMaisTarde` dá 11 meses → fevereiro/2028.
 
-**Semanal.** Saídas: `SemanaMaisLeve` (novo ritmo normal, menor que o atual), `ManterPlano` (recomeça a contagem) e `GuardarNoRadar` (libera a vaga).
+Com o prazo vencido, só `ChegarMaisTarde` aparece.
+
+**Dívida.** A conta usa o saldo com juros. Não há `DiminuirValor`, e `ChegarMaisTarde` só aparece se `cabe` for maior que os juros do mês. Exemplo: saldo de 12.000 a 2,5% ao mês, com 819 por mês → 19 meses.
+
+**Semanal.** Saídas: `SemanaMaisLeve` (novo ritmo normal, menor que o atual; o mínimo desce junto se passar dele, nunca abaixo de 1), `ManterPlano` (recomeça a contagem) e `GuardarNoRadar` (libera a vaga).
 
 Escolher uma saída cria um **Plano** novo, com versão seguinte, motivo e `vigente desde`. O plano antigo não muda. `GuardarNoRadar` só muda a situação da meta.
 
@@ -169,3 +178,5 @@ Site na Vercel, API no Render (Docker, Virgínia), banco no Neon. No plano gratu
 
 - Leitura e curso: em que momento a pessoa marca um livro ou o curso como terminado?
 - Uma meta criada no meio do mês já conta aquele mês na parcela? Hoje conta.
+- Uma semana sem nenhuma meta semanal ativa, no meio de outras, quebra a sequência ou é ignorada? (etapa 5)
+- `docs/telas/Replanejar.dc.html` diz "30 minutos já contam" quando o ritmo é de 1 hora, mas o mínimo é 1. Acertar o texto na etapa 5.
