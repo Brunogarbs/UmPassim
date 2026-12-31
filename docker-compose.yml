@@ -1,0 +1,29 @@
+# Portas diferentes das do Bolão Mega, para os dois rodarem na mesma máquina.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: umpassim-postgres
+    environment:
+      POSTGRES_DB: umpassim
+      POSTGRES_USER: umpassim
+      POSTGRES_PASSWORD: umpassim_dev   # apenas para desenvolvimento local
+    ports:
+      - "127.0.0.1:5433:5432"   # só esta máquina: a senha é conhecida
+    volumes:
+      - umpassim-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umpassim -d umpassim"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Caixa de entrada de mentira: recebe tudo o que a Api envia e mostra em http://localhost:8026. Nada sai da máquina.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    container_name: umpassim-mailpit
+    ports:
+      - "127.0.0.1:1026:1025"   # SMTP
+      - "127.0.0.1:8026:8025"   # tela
+
+volumes:
+  umpassim-pgdata:
