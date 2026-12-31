@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+/* Paleta Quintal. Não há modo escuro nem vermelho: o app acolhe sem cobrar. */
+:root {
+  color-scheme: light;
+  --mata: #2f6354;
+  --salvia: #cfe2d3;
+  --pessego: #ffb595;
+  --sombra: #17332b;
+  --folha: #f3f8f4;
+
+  /* Nomes que os componentes do shadcn/ui esperam. */
+  --radius: 0.875rem;
+  --background: var(--folha);
+  --foreground: var(--sombra);
+  --card: #ffffff;
+  --card-foreground: var(--sombra);
+  --popover: #ffffff;
+  --popover-foreground: var(--sombra);
+  --primary: var(--pessego);
+  --primary-foreground: var(--sombra);
+  --secondary: #ffffff;
+  --secondary-foreground: var(--sombra);
+  --muted: #e4efe6;
+  --muted-foreground: #56736a;
+  --accent: var(--salvia);
+  --accent-foreground: var(--sombra);
+  /* "Destrutivo" no shadcn é vermelho; aqui é a cor forte da marca. */
+  --destructive: var(--mata);
+  --border: var(--salvia);
+  /* Contorno do que se preenche: 3:1 com o fundo branco. */
+  --input: #7a9f8f;
+  --ring: var(--mata);
+}
+
+@theme inline {
+  --font-sans: var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-mata: var(--mata);
+  --color-salvia: var(--salvia);
+  --color-pessego: var(--pessego);
+  --color-sombra: var(--sombra);
+  --color-folha: var(--folha);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--mata);
+    outline-offset: 2px;
+  }
+
+  .sobre-mata :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  ::selection {
+    background: var(--pessego);
+    color: var(--sombra);
+  }
+}
+
+/* O Edge põe o próprio olho no campo de senha, por cima do nosso. */
+::-ms-reveal {
+  display: none;
+}
+
+/* O pulo se desenha uma vez, ao abrir a tela. */
+@keyframes desenhar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.pulo {
+  stroke-dasharray: 1;
+  animation: desenhar 900ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulo {
+    animation: none;
+  }
+}
