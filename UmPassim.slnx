@@ -1,8 +1,12 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/UmPassim.Api/UmPassim.Api.csproj" />
     <Project Path="src/UmPassim.Domain/UmPassim.Domain.csproj" />
+    <Project Path="src/UmPassim.Infra/UmPassim.Infra.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/UmPassim.Api.Tests/UmPassim.Api.Tests.csproj" />
+    <Project Path="tests/UmPassim.Infra.Tests/UmPassim.Infra.Tests.csproj" />
     <Project Path="tests/UmPassim.Tests/UmPassim.Tests.csproj" />
   </Folder>
 </Solution>
