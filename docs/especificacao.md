@@ -147,7 +147,13 @@ Progresso, ritmo e pulo são calculados, nunca gravados. Dinheiro guardado é um
 
 ## 9. Rotas
 
-`/auth/*` e `GET /me` iguais às do Bolão Mega, sem convites. Todas as outras exigem login.
+`/auth/*` e `GET /me` vêm do Bolão Mega, sem convites, com estas diferenças:
+
+- Entra-se **só com o e-mail**; não existe nome de usuário.
+- O cadastro recebe o fuso do aparelho. Fuso desconhecido vira `America/Sao_Paulo` e nunca impede o cadastro. O dia do check-in começa como domingo.
+- `POST /me/delete` pede a senha e **apaga** a conta e tudo o que é dela, sem deixar linha anônima. Toda tabela nova ligada ao usuário sai em cascata com ele.
+
+Todas as outras rotas exigem login.
 
 | Rota | Função |
 | --- | --- |
