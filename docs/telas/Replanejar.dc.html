@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Replanejamento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap">
+<style>
+body{margin:0}
+button{font-family:Gabarito,sans-serif;color:#17332B;cursor:pointer}
+button:focus-visible{outline:3px solid #2F6354;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F8F4; color: #17332B; font-family: Gabarito, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<header style="background: #2F6354; color: #FFFFFF; padding: 30px 24px 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; min-height: 44px">
+<sc-if value="{{ detalhe }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ voltar }}" style="background: transparent; border: 0; color: #FFFFFF; font-size: 17px; font-weight: 600; min-height: 44px; padding: 0 12px 0 0">Voltar</button></sc-if>
+<sc-if value="{{ telaLista }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 22px; font-weight: 800; line-height: 44px">Seu ritmo</p></sc-if>
+<p style="margin: 0; font-size: 16px">Domingo, 28 de março</p></header>
+
+<main ref="{{ corpo }}" style="flex-grow: 1; min-height: 0; overflow-y: auto; padding: 26px 24px 24px; box-sizing: border-box">
+<sc-if value="{{ telaLista }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div><h1 style="margin: 0; font-size: 31px; font-weight: 800; line-height: 1.08">{{ titulo }}</h1><p style="margin: 10px 0 0; font-size: 17px; line-height: 1.4">{{ intro }}</p></div>
+<div style="display: flex; flex-direction: column"><sc-for list="{{ metas }}" as="m" hint-placeholder-count="5">
+<div style="border-top: 2px solid #CFE2D3; padding: 14px 0; display: flex; flex-direction: column; gap: 9px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><p style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2">{{ m.nome }}</p><p style="margin: 0; border-radius: 99px; background: {{ m.fundo }}; color: {{ m.cor }}; font-size: 15px; font-weight: 600; padding: 4px 11px; flex-shrink: 0">{{ m.status }}</p></div>
+<svg aria-hidden="true" width="342" height="12" viewBox="0 0 342 12"><path d="M6 6H336" stroke="#CFE2D3" stroke-width="10" stroke-linecap="round"/><path d="{{ m.barra }}" stroke="#2F6354" stroke-width="10" stroke-linecap="round"/></svg>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><p style="margin: 0; font-size: 16px; line-height: 1.35">{{ m.texto }}</p><sc-if value="{{ m.rever }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="{{ m.rotulo }}" onClick="{{ m.abrir }}" style="min-height: 44px; border: 2px solid #2F6354; border-radius: 14px; background: #FFFFFF; font-size: 16px; font-weight: 600; padding: 0 14px; flex-shrink: 0">{{ m.acao }}</button></sc-if></div>
+</div></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ detalhe }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div><h1 style="margin: 0; font-size: 31px; font-weight: 800; line-height: 1.08">{{ nome }}: vamos ajustar o plano</h1><p style="margin: 10px 0 0; font-size: 17px; line-height: 1.4">{{ situacao }}</p></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2">{{ pergunta }}</h2>
+<div style="background: #CFE2D3; border-radius: 16px; padding: 12px 12px 12px 18px; display: flex; align-items: center; justify-content: space-between"><p style="margin: 0; font-size: 27px; font-weight: 800">{{ cabe }}</p><div style="display: flex; gap: 6px"><button type="button" aria-label="Diminuir" onClick="{{ menos }}" style="width: 48px; height: 48px; border-radius: 14px; border: 2px solid #2F6354; background: #FFFFFF; padding: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M3 9H15" stroke="#2F6354" stroke-width="3" stroke-linecap="round"/></svg></button><button type="button" aria-label="Aumentar" onClick="{{ mais }}" style="width: 48px; height: 48px; border-radius: 14px; border: 2px solid #2F6354; background: #FFFFFF; padding: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M3 9H15M9 3V15" stroke="#2F6354" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2">Qual saída faz mais sentido?</h2>
+<sc-for list="{{ saidas }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="border-radius: 16px; border: 2px solid {{ o.borda }}; background: {{ o.fundo }}; color: {{ o.cor }}; padding: 14px 16px; text-align: left; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 16px">{{ o.nome }}</span><span style="font-size: 20px; font-weight: 800; line-height: 1.2">{{ o.resultado }}</span><span style="font-size: 16px; line-height: 1.35">{{ o.detalhe }}</span></button></sc-for>
+</div>
+<p style="margin: 0; font-size: 16px; line-height: 1.4">O que você já fez continua no histórico. O plano novo começa em abril.</p>
+</div>
+</sc-if>
+</main>
+<footer style="padding: 12px 24px 26px; flex-shrink: 0; border-top: 2px solid #CFE2D3"><button type="button" aria-disabled="{{ travado }}" onClick="{{ avancar }}" style="width: 100%; min-height: 58px; border: 0; border-radius: 16px; background: {{ botaoFundo }}; font-size: 19px; font-weight: 700">{{ botao }}</button></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.corpo = (el) => { this.main = el; };
+    this.zero = { tela: '', cabe: { d: 2000, i: 2 }, saida: { d: '', i: '' }, novo: {} };
+    this.state = this.zero;
+  }
+  componentDidUpdate() { if (this.visto !== this.state.tela) { this.visto = this.state.tela; if (this.main) this.main.scrollTop = 0; } }
+  reais(v) { return 'R$\u00a0' + Math.round(v).toLocaleString('pt-BR'); }
+  horas(v) { return v + (v === 1 ? ' hora' : ' horas'); }
+  mes(k) { const n = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'], t = 2 + k; return n[t % 12] + ' de ' + (2027 + Math.floor(t / 12)); }
+  saidas(id) {
+    const c = this.state.cabe[id];
+    if (id === 'i') return [
+      { k: 'leve', nome: 'Semana mais leve', resultado: this.horas(c) + ' por semana', detalhe: c === 1 ? 'Na semana difícil, 30 minutos já contam.' : 'Na semana difícil, 1 hora já conta.' },
+      { k: 'manter', nome: 'Manter o plano', resultado: '3 horas por semana', detalhe: 'A conta recomeça agora, sem horas para compensar.' },
+      { k: 'radar', nome: 'Guardar no Radar', resultado: 'Pausar por enquanto', detalhe: 'Abre uma vaga para outra meta. Volte quando quiser.' }
+    ].filter((o) => o.k !== 'leve' || c < 3);
+    const falta = 34000, preciso = Math.ceil(falta / 9), k = Math.ceil(falta / c), fim = 6000 + c * 9;
+    return [
+      { k: 'data', nome: 'Chegar mais tarde', resultado: this.reais(40000) + ' em ' + this.mes(k), detalhe: this.reais(c) + ' por mês, durante ' + k + ' meses.' },
+      { k: 'valor', nome: 'Diminuir o valor', resultado: this.reais(fim) + ' em dezembro de 2027', detalhe: this.reais(c) + ' por mês, na mesma data.' },
+      { k: 'ritmo', nome: 'Manter valor e data', resultado: this.reais(preciso) + ' por mês', detalhe: c >= preciso ? 'Cabe no que você disse. Dá para chegar em dezembro.' : 'São ' + this.reais(preciso - c) + ' acima do que cabe hoje.' }
+    ].filter((o) => o.k === 'ritmo' || c < preciso);
+  }
+  renderVals() {
+    const s = this.state, t = s.tela, poe = (d) => this.setState(d);
+    const base = [
+      { id: 'a', nome: 'Academia', feito: 44, esperado: 48, texto: '44 de 48 treinos até aqui' },
+      { id: 'p', nome: 'Programação', feito: 34, esperado: 36, texto: '34 de 36 horas até aqui' },
+      { id: 'l', nome: 'Leitura', feito: 47, esperado: 60, texto: '47 de 60 dias até aqui' },
+      { id: 'd', nome: 'Juntar R$ 40 mil', feito: 6000, esperado: 10002, texto: this.reais(6000) + ' de ' + this.reais(10002) + ' até aqui' },
+      { id: 'i', nome: 'Inglês', feito: 14, esperado: 36, texto: '14 de 36 horas até aqui' }
+    ];
+    const pend = base.filter((m) => m.feito / m.esperado < 0.7 && !s.novo[m.id]);
+    const metas = base.map((m) => {
+      const r = m.feito / m.esperado, n = s.novo[m.id], late = r < 0.7;
+      return { nome: m.nome, barra: 'M6 6H' + (6 + 330 * Math.min(1, r)).toFixed(1), status: n ? (n.k === 'radar' ? 'No Radar' : 'Plano novo') : r >= 0.9 ? 'No ritmo' : late ? 'Vamos rever' : 'Atenção', fundo: n || r >= 0.9 ? '#2F6354' : late ? '#FFB595' : '#CFE2D3', cor: n || r >= 0.9 ? '#FFFFFF' : '#17332B', texto: n ? n.texto : m.texto, rever: late, acao: n ? 'Mudar' : 'Rever', rotulo: 'Rever ' + m.nome, abrir: () => poe({ tela: m.id }) };
+    });
+    const ops = t ? this.saidas(t) : [], sel = ops.find((o) => o.k === s.saida[t]), passo = t === 'd' ? 100 : 1, lim = t === 'd' ? [100, 10000] : [1, 3];
+    const mexe = (x) => poe({ cabe: Object.assign({}, s.cabe, { [t]: Math.max(lim[0], Math.min(lim[1], s.cabe[t] + x)) }) });
+    const travado = !!t && !sel;
+    return {
+      corpo: this.corpo, telaLista: !t, detalhe: !!t, voltar: () => poe({ tela: '' }), metas,
+      titulo: pend.length ? 'Três meses andados' : 'Plano acertado para abril',
+      intro: pend.length ? (pend.length === 1 ? 'Uma meta pede' : 'Duas metas pedem') + ' um plano que caiba melhor. Mudar o plano não é desistir.' : 'Tudo cabe de novo na sua vida real. Segunda começa outra semana.',
+      nome: t === 'd' ? 'Juntar R$ 40 mil' : 'Inglês',
+      situacao: t === 'd' ? 'Você guardou ' + this.reais(6000) + ' em três meses, cerca de ' + this.reais(2000) + ' por mês. O plano pedia ' + this.reais(3334) + '.' : 'Você fez 14 horas em 12 semanas, pouco mais de 1 por semana. O plano pedia 3.',
+      pergunta: t === 'd' ? 'Quanto cabe por mês de agora em diante?' : 'Quanto cabe por semana de agora em diante?',
+      cabe: t ? (t === 'd' ? this.reais(s.cabe.d) : this.horas(s.cabe.i)) : '', menos: () => mexe(-passo), mais: () => mexe(passo),
+      saidas: ops.map((o) => { const on = !!sel && sel.k === o.k; return Object.assign({}, o, { on, pick: () => poe({ saida: Object.assign({}, s.saida, { [t]: o.k }) }), fundo: on ? '#2F6354' : '#FFFFFF', cor: on ? '#FFFFFF' : '#17332B', borda: on ? '#2F6354' : '#8FB3A3' }); }),
+      travado, botaoFundo: travado ? '#CFE2D3' : '#FFB595',
+      botao: t ? (travado ? 'Escolha uma saída' : 'Usar este plano') : pend.length ? 'Rever ' + pend[0].nome : 'Ver o exemplo de novo',
+      avancar: () => {
+        if (travado) return;
+        if (t) poe({ tela: '', novo: Object.assign({}, s.novo, { [t]: { k: sel.k, texto: sel.k === 'radar' ? 'Pausada. Volte quando quiser.' : t === 'i' ? sel.resultado : sel.k === 'ritmo' ? sel.resultado + ' até dezembro de 2027' : sel.resultado + ', ' + this.reais(s.cabe.d) + ' por mês' } }) });
+        else if (pend.length) poe({ tela: pend[0].id });
+        else poe(this.zero);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

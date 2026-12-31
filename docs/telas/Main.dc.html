@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Criação de metas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap">
+<style>
+body{margin:0}
+button,input,textarea{font-family:Gabarito,sans-serif;color:#17332B}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2F6354;outline-offset:2px}
+textarea::placeholder,input::placeholder{color:#56736A;opacity:1}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F8F4; color: #17332B; font-family: Gabarito, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="background: #2F6354; color: #FFFFFF; padding: 30px 24px 20px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px">
+<sc-if value="{{ podeVoltar }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ voltar }}" style="background: transparent; border: 0; color: #FFFFFF; font-size: 17px; font-weight: 600; min-height: 44px; padding: 0 12px 0 0">Voltar</button></sc-if>
+<sc-if value="{{ inicio }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 22px; font-weight: 800">UmPassim</p></sc-if>
+<p style="margin: 0; font-size: 16px">{{ etapa }}</p>
+</div>
+<svg role="img" aria-label="{{ etapa }}" width="342" height="42" viewBox="0 0 342 42"><path d="{{ trilhaToda }}" fill="none" stroke="#5E8C7D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="{{ trilha }}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="{{ pontoX }}" cy="34" r="7" fill="#FFB595"/></svg>
+</header>
+
+<main ref="{{ corpo }}" style="flex-grow: 1; min-height: 0; overflow-y: auto; padding: 26px 24px 24px; box-sizing: border-box">
+
+<sc-if value="{{ telaAreas }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div><h1 style="margin: 0; font-size: 31px; font-weight: 800; line-height: 1.08">O que merece sua atenção em 2027?</h1>
+<p style="margin: 10px 0 0; font-size: 17px; line-height: 1.4">Escolha as áreas que pedem mudança. Não precisa ser em todas.</p></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ areas }}" as="a" hint-placeholder-count="8">
+<button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.pick }}" style="min-height: 76px; border-radius: 14px; border: 2px solid {{ a.borda }}; background: {{ a.fundo }}; color: {{ a.cor }}; font-size: 18px; font-weight: 700; text-align: left; padding: 12px 14px; line-height: 1.15">{{ a.nome }}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ telaLista }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div><h1 style="margin: 0; font-size: 31px; font-weight: 800; line-height: 1.08">Quais são suas metas em cada área?</h1>
+<p style="margin: 10px 0 0; font-size: 17px; line-height: 1.4">Escreva do seu jeito. A gente ajusta na próxima etapa. {{ contagem }}</p></div>
+<sc-for list="{{ grupos }}" as="g" hint-placeholder-count="4">
+<section style="display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #CFE2D3; border-radius: 14px; padding: 4px 6px 4px 14px"><h2 style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.2">{{ g.nome }}</h2><button type="button" aria-label="{{ g.rotulo }}" aria-expanded="{{ g.aberto }}" onClick="{{ g.abrir }}" style="background: transparent; border: 0; min-height: 44px; padding: 0 8px; font-size: 16px; font-weight: 600; color: #2F6354; flex-shrink: 0">{{ g.acao }}</button></div>
+<sc-for list="{{ g.metas }}" as="m" hint-placeholder-count="1">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #CFE2D3; min-height: 54px; padding-left: 14px"><p style="margin: 0; font-size: 18px; font-weight: 600; line-height: 1.2">{{ m.nome }}</p><button type="button" aria-label="{{ m.rotulo }}" onClick="{{ m.tirar }}" style="background: transparent; border: 0; width: 44px; height: 44px; flex-shrink: 0; padding: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M3 3L15 15M15 3L3 15" stroke="#2F6354" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+</sc-for>
+<sc-if value="{{ g.vazia }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 14px 0; font-size: 16px; line-height: 1.4">Nenhuma meta aqui ainda. Tudo bem deixar assim.</p></sc-if>
+<sc-if value="{{ g.aberto }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px; padding-top: 12px"><input type="text" aria-label="{{ g.rotulo }}" placeholder="{{ g.exemplo }}" value="{{ novo }}" onChange="{{ digitar }}" style="flex: 1 1 0; min-width: 0; height: 52px; box-sizing: border-box; border: 2px solid #8FB3A3; border-radius: 14px; background: #FFFFFF; font-size: 17px; padding: 0 14px"><button type="button" onClick="{{ adicionar }}" style="height: 52px; border: 0; border-radius: 14px; background: #2F6354; color: #FFFFFF; font-size: 17px; font-weight: 700; padding: 0 16px">Incluir</button></div>
+</sc-if>
+</section>
+</sc-for>
+<sc-if value="{{ temRadar }}" hint-placeholder-val="{{ false }}">
+<div style="background: #CFE2D3; border-radius: 14px; padding: 16px"><p style="margin: 0; font-size: 17px; font-weight: 700">No Radar</p><p style="margin: 4px 0 0; font-size: 16px; line-height: 1.4">{{ radar }}</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.4">Cinco metas por vez. Quando abrir uma vaga, a gente te lembra destas.</p></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ telaMeta }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; font-size: 31px; font-weight: 800; line-height: 1.08">{{ meta.nome }}</h1>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: -14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><p style="margin: 0; font-size: 17px">Área: <strong style="font-weight: 700">{{ meta.area }}</strong></p><button type="button" aria-expanded="{{ meta.trocando }}" onClick="{{ meta.trocar }}" style="background: transparent; border: 0; min-height: 44px; padding: 0; font-size: 16px; font-weight: 600; color: #2F6354">{{ meta.trocarTexto }}</button></div>
+<sc-if value="{{ meta.trocando }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ meta.areas }}" as="a" hint-placeholder-count="8"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.pick }}" style="min-height: 44px; border-radius: 14px; border: 2px solid {{ a.borda }}; background: {{ a.fundo }}; color: {{ a.cor }}; font-size: 16px; font-weight: 600; padding: 0 13px">{{ a.nome }}</button></sc-for></div>
+</sc-if>
+</div>
+
+<sc-if value="{{ meta.temSubs }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2">Que tipo de meta é esta?</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ meta.subs }}" as="u" hint-placeholder-count="5"><button type="button" aria-pressed="{{ u.on }}" onClick="{{ u.pick }}" style="min-height: 44px; border-radius: 14px; border: 2px solid {{ u.borda }}; background: {{ u.fundo }}; color: {{ u.cor }}; font-size: 16px; font-weight: 600; padding: 0 13px">{{ u.nome }}</button></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ meta.temQuais }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2">Quais medidas?</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ meta.quais }}" as="q" hint-placeholder-count="4"><button type="button" aria-pressed="{{ q.on }}" onClick="{{ q.pick }}" style="min-height: 44px; border-radius: 14px; border: 2px solid {{ q.borda }}; background: {{ q.fundo }}; color: {{ q.cor }}; font-size: 16px; font-weight: 600; padding: 0 13px">{{ q.nome }}</button></sc-for></div>
+</div>
+</sc-if>
+
+<sc-for list="{{ meta.medidas }}" as="d" hint-placeholder-count="0">
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.2">{{ d.nome }}</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><sc-for list="{{ d.campos }}" as="c" hint-placeholder-count="2">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.2">{{ c.nome }}<span style="display: flex; align-items: center; gap: 8px; border: 2px solid #8FB3A3; border-radius: 14px; background: #FFFFFF; padding: 0 14px; font-size: 19px; font-weight: 600"><input type="text" inputmode="decimal" placeholder="0" aria-label="{{ c.rotulo }}" value="{{ c.valor }}" onChange="{{ c.mudar }}" style="border: 0; background: transparent; height: 52px; flex: 1 1 0; min-width: 0; width: 20px; font-size: 19px; font-weight: 600"><span>cm</span></span></label>
+</sc-for></div>
+<sc-if value="{{ d.temRitmo }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 16px; line-height: 1.4">{{ d.ritmo }}</p></sc-if></div>
+</sc-for>
+
+<sc-if value="{{ meta.temCampos }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: {{ meta.colunas }}; gap: 16px 10px">
+<sc-for list="{{ meta.campos }}" as="c" hint-placeholder-count="2">
+<label style="display: flex; flex-direction: column; justify-content: space-between; gap: 8px; font-size: 18px; font-weight: 700; line-height: 1.2">{{ c.nome }}<span style="display: flex; align-items: center; gap: 8px; border: 2px solid #8FB3A3; border-radius: 14px; background: #FFFFFF; padding: 0 14px; font-size: 19px; font-weight: 600"><span>{{ c.antes }}</span><input type="text" inputmode="decimal" placeholder="0" value="{{ c.valor }}" onChange="{{ c.mudar }}" style="border: 0; background: transparent; height: 52px; flex: 1 1 0; min-width: 0; width: 20px; font-size: 19px; font-weight: 600"><span>{{ c.depois }}</span></span></label>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ meta.temEsporte }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label for="esporte" style="font-size: 19px; font-weight: 700; line-height: 1.2">Qual esporte?</label>
+<input id="esporte" type="text" placeholder="Ex.: futebol, corrida, natação" value="{{ meta.esporte }}" onChange="{{ meta.mudarEsporte }}" style="border: 2px solid #8FB3A3; border-radius: 14px; background: #FFFFFF; height: 56px; box-sizing: border-box; width: 100%; padding: 0 14px; font-size: 18px; font-weight: 600">
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2">O que você quer com ele?</h2>
+<sc-for list="{{ meta.quer }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="min-height: 50px; border-radius: 14px; border: 2px solid {{ o.borda }}; background: {{ o.fundo }}; color: {{ o.cor }}; font-size: 17px; font-weight: 600; text-align: left; padding: 8px 14px; line-height: 1.2">{{ o.nome }}</button></sc-for>
+<sc-if value="{{ meta.soPraticar }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 16px; line-height: 1.4">Praticar já é a meta. Não precisa definir mais nada.</p></sc-if>
+<sc-if value="{{ meta.temAlvo }}" hint-placeholder-val="{{ false }}"><label for="alvo" style="font-size: 18px; font-weight: 700; margin-top: 6px">{{ meta.alvoNome }}</label><input id="alvo" type="text" placeholder="{{ meta.alvoExemplo }}" value="{{ meta.chegada }}" onChange="{{ meta.mudarChegada }}" style="border: 2px solid #8FB3A3; border-radius: 14px; background: #FFFFFF; height: 56px; box-sizing: border-box; width: 100%; padding: 0 14px; font-size: 18px; font-weight: 600"></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ meta.vaga }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2">Como você vai saber que chegou lá?</h2>
+<sc-for list="{{ meta.opcoes }}" as="o" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="min-height: 50px; border-radius: 14px; border: 2px solid {{ o.borda }}; background: {{ o.fundo }}; color: {{ o.cor }}; font-size: 17px; font-weight: 600; text-align: left; padding: 8px 14px; line-height: 1.2">{{ o.nome }}</button>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="prazo" style="font-size: 18px; font-weight: 700">Até quando?</label>
+<input id="prazo" type="date" min="2027-01-01" value="{{ meta.prazo }}" onChange="{{ meta.mudarPrazo }}" style="border: 2px solid #8FB3A3; border-radius: 14px; background: #FFFFFF; height: 56px; box-sizing: border-box; width: 100%; padding: 0 14px; font-size: 19px; font-weight: 600">
+<p style="margin: 0; font-size: 16px; line-height: 1.4">{{ meta.prazoTexto }}</p>
+</div>
+
+<sc-if value="{{ meta.dinheiro }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2">{{ meta.tituloDinheiro }}</h2>
+<div style="background: #2F6354; color: #FFFFFF; border-radius: 16px; padding: 16px 18px"><p style="margin: 0; font-size: 16px">Mês normal</p><p style="margin: 2px 0 0; font-size: 31px; font-weight: 800; line-height: 1.1">{{ meta.mensal }}</p></div>
+<div style="background: #CFE2D3; border-radius: 16px; padding: 14px 14px 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px"><div><p style="margin: 0; font-size: 16px">Mês apertado</p><p style="margin: 2px 0 0; font-size: 23px; font-weight: 800; line-height: 1.1">{{ meta.apertado }}</p></div>
+<div style="display: flex; gap: 6px"><sc-for list="{{ meta.apertos }}" as="t" hint-placeholder-count="2"><button type="button" aria-label="{{ t.rotulo }}" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}" style="min-width: 56px; height: 46px; border-radius: 14px; border: 2px solid {{ t.borda }}; background: {{ t.fundo }}; color: {{ t.cor }}; font-size: 16px; font-weight: 700; padding: 0">{{ t.nome }}</button></sc-for></div></div>
+<p style="margin: 0; font-size: 16px; line-height: 1.4">{{ meta.conta }}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ meta.mensalmente }}" hint-placeholder-val="{{ false }}">
+<div style="background: #CFE2D3; border-radius: 16px; padding: 16px 18px"><h2 style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.2">Você registra uma vez por mês</h2><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.4">{{ meta.conta }}</p></div>
+</sc-if>
+
+<sc-if value="{{ meta.semanal }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2">{{ meta.perguntaPlano }}</h2>
+<sc-for list="{{ meta.planos }}" as="p" hint-placeholder-count="2">
+<div style="background: {{ p.fundo }}; border-radius: 16px; padding: 14px 14px 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div style="min-width: 0"><p style="margin: 0; font-size: 16px">{{ p.nome }}</p><p style="margin: 2px 0 0; font-size: 23px; font-weight: 800; line-height: 1.1">{{ p.valor }}</p></div>
+<div style="display: flex; gap: 6px; flex-shrink: 0"><button type="button" aria-label="{{ p.menosRotulo }}" onClick="{{ p.menos }}" style="width: 46px; height: 46px; border-radius: 14px; border: 2px solid #2F6354; background: #FFFFFF; padding: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M3 9H15" stroke="#2F6354" stroke-width="3" stroke-linecap="round"/></svg></button><button type="button" aria-label="{{ p.maisRotulo }}" onClick="{{ p.mais }}" style="width: 46px; height: 46px; border-radius: 14px; border: 2px solid #2F6354; background: #FFFFFF; padding: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M3 9H15M9 3V15" stroke="#2F6354" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 16px; line-height: 1.4">{{ meta.conta }}</p>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label for="porque" style="font-size: 19px; font-weight: 700">Por que isso importa para você?</label>
+<textarea id="porque" rows="3" placeholder="A gente te lembra disso na semana difícil." value="{{ meta.porque }}" onChange="{{ meta.mudarPorque }}" style="border: 2px solid #8FB3A3; border-radius: 14px; background: #FFFFFF; font-size: 17px; line-height: 1.4; padding: 12px 14px; resize: none; box-sizing: border-box; width: 100%"></textarea>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ telaResumo }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-size: 31px; font-weight: 800; line-height: 1.08">Seu plano cabe na sua semana?</h1>
+<sc-if value="{{ temTempo }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #2F6354; color: #FFFFFF; border-radius: 16px; padding: 16px"><p style="margin: 0; font-size: 16px">Semana cheia</p><p style="margin: 4px 0 0; font-size: 29px; font-weight: 800; line-height: 1">{{ tempoNormal }}</p></div>
+<div style="background: #CFE2D3; border-radius: 16px; padding: 16px"><p style="margin: 0; font-size: 16px">Semana mínima</p><p style="margin: 4px 0 0; font-size: 29px; font-weight: 800; line-height: 1">{{ tempoMinimo }}</p></div>
+</div>
+<p style="margin: 0; font-size: 16px; line-height: 1.4">{{ premissa }} Se parecer muito, toque na meta e diminua. Começar menor também vale.</p>
+</sc-if>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ resumo }}" as="r" hint-placeholder-count="5">
+<button type="button" onClick="{{ r.abrir }}" style="background: transparent; border: 0; border-bottom: 2px solid #CFE2D3; padding: 13px 0; text-align: left; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600; color: #2F6354">{{ r.area }}</span><span style="font-size: 19px; font-weight: 700; line-height: 1.2">{{ r.nome }}</span><span style="font-size: 16px; line-height: 1.35">{{ r.plano }}</span><sc-if value="{{ r.falta }}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; background: #FFB595; border-radius: 99px; padding: 4px 11px; font-size: 15px; font-weight: 600">Falta dizer aonde quer chegar</span></sc-if></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ telaFim }}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 560px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px">
+<svg aria-hidden="true" width="342" height="250" viewBox="0 0 342 250"><path d="M20 215A46 76 0 0 1 112 215A86 170 0 0 1 284 215" fill="none" stroke="#2F6354" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><circle cx="284" cy="215" r="31" fill="#FFB595"/></svg>
+<div><h1 style="margin: 0; font-size: 42px; font-weight: 800; line-height: 1">Pronto. Agora é um passim por semana.</h1>
+<p style="margin: 16px 0 0; font-size: 18px; line-height: 1.45">Sua primeira semana começa segunda, 4 de janeiro. No domingo, dia 10, a gente faz o check-in em 2 minutos.</p></div>
+<button type="button" onClick="{{ recomecar }}" style="background: transparent; border: 0; min-height: 44px; font-size: 17px; font-weight: 600; color: #2F6354; align-self: flex-start; padding: 0">Rever minhas metas</button>
+</div>
+</sc-if>
+</main>
+
+<sc-if value="{{ temBotao }}" hint-placeholder-val="{{ true }}">
+<footer style="padding: 12px 24px 26px; flex-shrink: 0; border-top: 2px solid #CFE2D3"><button type="button" onClick="{{ avancar }}" style="width: 100%; min-height: 58px; border: 0; border-radius: 16px; background: #FFB595; font-size: 19px; font-weight: 700">{{ botao }}</button></footer>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.corpo = (el) => { this.main = el; };
+    this.state = {
+      passo: 0, editando: false, trocando: false, abertaEm: '', novo: '', radar: [], seq: 6,
+      areas: ['Finanças', 'Corpo', 'Estudo e crescimento', 'Carreira'],
+      metas: [
+        this.nova(1, 'Finanças', 'Juntar R$ 40 mil', 'Juntar dinheiro', { alvo: '40000' }),
+        this.nova(2, 'Corpo', 'Academia 3 a 4 vezes por semana', 'Treino', { n: 4, m: 3 }),
+        this.nova(3, 'Estudo e crescimento', 'Ler 1 livro por mês', 'Leitura', { n: 5, m: 2, total: '12' }),
+        this.nova(4, 'Estudo e crescimento', 'Estudar inglês', 'Idioma'),
+        this.nova(5, 'Carreira', 'Estudar programação', 'Aprender uma habilidade')
+      ]
+    };
+  }
+  componentDidUpdate() { if (this.visto !== this.state.passo) { this.visto = this.state.passo; if (this.main) this.main.scrollTop = 0; } }
+  mudar(id, dados) { this.setState((s) => ({ metas: s.metas.map((x) => x.id === id ? Object.assign({}, x, dados) : x) })); }
+  nova(id, area, nome, sub, mais) { return Object.assign({ id, area, nome, sub: sub || '', n: 3, m: 1, prazo: '2027-12-31', aperto: 70, alvo: '', guardado: '', de: '', ate: '', total: '', juros: '', medidas: {}, esporte: '', quer: 'Praticar toda semana', chegada: '', porque: '' }, mais); }
+  tipos() {
+    const treino = ['treino', 'treinos', 60, '1 hora por treino'], hora = ['hora', 'horas', 60, ''], fim = 'Só quero manter a constância';
+    return {
+      'Finanças': {
+        'Juntar dinheiro': { dinheiro: true, alvo: 'Quanto você quer juntar?', tem: 'Quanto já tem guardado?', titulo: 'Quanto guardar por mês' },
+        'Quitar dívida': { dinheiro: true, divida: true, alvo: 'Quanto você deve hoje?', titulo: 'Quanto pagar por mês' },
+        'Investir': { dinheiro: true, alvo: 'Quanto você quer ter investido?', tem: 'Quanto já tem investido?', titulo: 'Quanto investir por mês' }
+      },
+      'Corpo': {
+        'Treino': { u: treino },
+        'Peso': { num: 'kg' },
+        'Medidas': { num: 'cm', quais: ['Cintura', 'Quadril', 'Braço', 'Coxa', 'Peito'] },
+        'Esporte': { u: treino, esporte: true }
+      },
+      'Estudo e crescimento': {
+        'Leitura': { u: ['dia', 'dias', 20, '20 minutos por dia de leitura'], total: ['livro', 'livros'] },
+        'Idioma': { u: hora, op: ['Conversar 15 minutos sem travar', 'Subir de nível em uma prova', 'Terminar um curso', fim] },
+        'Curso': { u: ['aula', 'aulas', 45, '45 minutos por aula'], total: ['aula', 'aulas'] },
+        'Faculdade': { u: hora, op: ['Passar em todas as matérias', 'Entregar o TCC', 'Melhorar minha média'] },
+        'Prova ou concurso': { u: hora, op: ['Ser aprovado', 'Tirar a nota de que preciso', 'Estudar todo o conteúdo'] }
+      },
+      'Carreira': {
+        'Aprender uma habilidade': { u: hora, op: ['Usar no meu trabalho', 'Concluir um curso', 'Terminar um projeto', fim] },
+        'Crescer onde estou': { u: hora, op: ['Ser promovido', 'Ter um aumento', 'Assumir mais responsabilidade'] },
+        'Novo emprego': { u: ['candidatura', 'candidaturas', 30, '30 minutos por candidatura'], op: ['Receber uma proposta', 'Mudar de emprego', 'Mudar de profissão'] },
+        'Negócio próprio': { u: hora, op: ['Abrir o negócio', 'Conseguir os primeiros clientes', 'Viver dessa renda'] },
+        'Certificado ou registro': { u: hora, op: ['Ser aprovado na prova', 'Concluir a formação', 'Tirar meu registro profissional'] }
+      }
+    };
+  }
+  forma(x) {
+    const g = this.tipos()[x.area];
+    if (x.area === 'Finanças' && !x.sub) return { dinheiro: true, alvo: 'Qual é o valor da meta?', titulo: 'Quanto separar por mês' };
+    return (g && g[x.sub]) || { u: ['vez', 'vezes', 60, '1 hora por vez'], op: ['Quando eu terminar algo concreto', 'Quando eu bater um número', 'Só quero manter a constância'] };
+  }
+  num(t) { return Number(String(t).replace(',', '.')) || 0; }
+  prazoOk(x) { return x.prazo >= '2027-01-01'; }
+  prazo(x) { return this.prazoOk(x) ? x.prazo : '2027-12-31'; }
+  dia(x) { return this.prazo(x).split('-').reverse().join('/'); }
+  meses(x) { const [a, b] = this.prazo(x).split('-').map(Number); return (a - 2027) * 12 + b; }
+  semanas(x) { return Math.max(1, Math.round((Date.parse(this.prazo(x)) - Date.parse('2027-01-01')) / 6048e5)); }
+  reais(v) { return 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
+  dec(v) { return v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); }
+  tempo(min) { const h = Math.floor(min / 60), r = Math.round(min % 60); return h ? h + 'h' + (r ? String(r).padStart(2, '0') : '') : r + ' min'; }
+  qtd(x, v) { const u = this.forma(x).u; return v + ' ' + (v === 1 ? u[0] : u[1]); }
+  dinheiro(x) {
+    const f = this.forma(x), falta = Math.max(0, this.num(x.alvo) - (f.tem ? this.num(x.guardado) : 0)), k = this.meses(x), i = f.divida ? this.num(x.juros) / 100 : 0;
+    const mensal = Math.ceil(i ? falta * i / (1 - Math.pow(1 + i, -k)) : falta / k), apertado = Math.round(mensal * x.aperto / 100);
+    return { falta, k, mensal, apertado };
+  }
+  ritmo(x, v, un) {
+    if (!v.de || !v.ate) return '';
+    const dif = this.num(v.ate) - this.num(v.de), a = Math.abs(dif);
+    if (!dif) return 'A meta é manter como está.';
+    const rapido = un === 'kg' && a / this.semanas(x) > 0.9;
+    return this.dec(a) + ' ' + un + (dif < 0 ? ' a menos' : ' a mais') + ', cerca de ' + this.dec(a / this.meses(x)) + ' ' + un + ' por mês.' + (rapido ? ' É um ritmo rápido. Dê mais tempo à meta ou fale antes com um profissional de saúde.' : '');
+  }
+  conta(x) {
+    const f = this.forma(x), w = this.semanas(x);
+    if (f.dinheiro) {
+      const d = this.dinheiro(x);
+      if (!this.num(x.alvo)) return 'Preencha o valor e a gente faz a conta.';
+      if (!d.falta) return 'Você já tem esse valor. Que tal um número maior?';
+      const prazo = d.k + (d.k === 1 ? ' mês' : ' meses');
+      if (f.divida) return (this.num(x.juros) ? 'Em ' + prazo + ', você paga cerca de ' + this.reais(d.mensal * d.k) + ', sendo ' + this.reais(Math.max(0, d.mensal * d.k - d.falta)) + ' de juros.' : 'Conta sem juros. Se a dívida tem, preencha: a parcela muda bastante.') + ' No mês apertado, confira se o valor cobre a parcela mínima.';
+      const buraco = d.mensal - d.apertado;
+      return 'Faltam ' + this.reais(d.falta) + ' em ' + d.k + (d.k === 1 ? ' mês.' : ' meses.') + (d.k > 1 ? ' Cada mês apertado soma cerca de ' + this.reais(buraco / (d.k - 1)) + ' aos outros meses.' : '') + (x.sub === 'Investir' ? ' Sem contar o rendimento.' : '') + ' Não coube? Mude a data ou o valor.';
+    }
+    if (f.total && this.num(x.total)) {
+      const t = this.num(x.total);
+      if (x.sub === 'Leitura') return 'São ' + this.dec(t / this.meses(x)) + ' por mês. No plano normal, você tem ' + this.tempo(x.n * 20 * w / t) + ' de leitura para cada livro.';
+      const s = Math.ceil(t / x.n); return s <= w ? 'No plano normal, você termina em ' + s + (s === 1 ? ' semana.' : ' semanas.') : 'Para terminar até ' + this.dia(x) + ', seriam ' + Math.ceil(t / w) + ' aulas por semana.';
+    }
+    if (f.quais) return Object.keys(x.medidas).length ? 'A gente te lembra de medir e mostra cada medida separada. Nada entra na sua semana.' : 'Escolha uma ou mais medidas para acompanhar.';
+    if (f.num) return (this.ritmo(x, x, 'kg') || 'Preencha o peso de hoje e o que você quer.') + ' Nada entra na sua semana.';
+    const base = 'Em ' + w + (w === 1 ? ' semana, ' : ' semanas, ') + 'dá ' + this.qtd(x, x.n * w) + ' no plano normal e ' + this.qtd(x, x.m * w) + ' no mínimo.';
+    return base;
+  }
+  falta(x) { const f = this.forma(x); return f.dinheiro ? !this.num(x.alvo) : f.quais ? !Object.keys(x.medidas).length || Object.values(x.medidas).some((v) => !v.de || !v.ate) : f.num ? !x.de || !x.ate : f.total ? !this.num(x.total) : f.esporte ? !x.esporte.trim() || (x.quer !== 'Praticar toda semana' && !x.chegada.trim()) : !x.chegada; }
+  linha(x) {
+    const f = this.forma(x), d = 'Até ' + this.dia(x) + '. ';
+    if (f.dinheiro) { const k = this.dinheiro(x); return d + this.reais(k.mensal) + ' por mês, ' + this.reais(k.apertado) + ' no mês apertado.'; }
+    if (f.num) {
+      const l = f.quais ? Object.keys(x.medidas).filter((k) => x.medidas[k].ate).map((k) => k + ': ' + x.medidas[k].ate + ' cm') : x.ate ? ['Chegar a ' + x.ate + ' kg'] : [];
+      return (l.length ? l.join(', ') + '. ' : '') + d + 'Registro uma vez por mês.';
+    }
+    const alvo = f.esporte ? [x.esporte.trim(), x.quer !== 'Praticar toda semana' ? x.chegada.trim() : ''].filter(Boolean).map((t) => t + '. ').join('') : x.chegada ? x.chegada + '. ' : f.total && x.total ? x.total + ' ' + (x.total === '1' ? f.total[0] : f.total[1]) + '. ' : '';
+    return alvo + d + this.qtd(x, x.n) + ' por semana, no mínimo ' + this.qtd(x, x.m) + '.';
+  }
+  marca(on) { return on ? { fundo: '#2F6354', cor: '#FFFFFF', borda: '#2F6354' } : { fundo: '#FFFFFF', cor: '#17332B', borda: '#8FB3A3' }; }
+  renderVals() {
+    const s = this.state, n = s.metas.length, resumoEm = n + 2, fimEm = n + 3, p = s.passo;
+    const total = n + 3, W = 328 / total;
+    const trilho = (q) => { let d = 'M7 34'; for (let i = 0; i < q; i++) d += 'A' + W / 2 + ' ' + (i % 3 === 1 ? 17 : 26) + ' 0 0 1 ' + (7 + (i + 1) * W) + ' 34'; return d; };
+    const ir = (k, e) => this.setState({ passo: k, editando: !!e, trocando: false, abertaEm: '', novo: '' });
+    const x = p >= 2 && p < resumoEm ? s.metas[p - 2] : null;
+    const nomes = ['Finanças', 'Corpo', 'Estudo e crescimento', 'Carreira', 'Mente', 'Relacionamentos', 'Casa', 'Lazer'];
+    const f = x ? this.forma(x) : {}, muda = (d) => this.mudar(x.id, d);
+    const chips = (l, atual, pick) => l.map((nome) => Object.assign({ nome, on: nome === atual, pick: () => pick(nome) }, this.marca(nome === atual)));
+    const campo = (nome, k, antes, depois, milhar) => ({ nome, antes, depois, valor: milhar && x[k] ? Number(x[k]).toLocaleString('pt-BR') : x[k], mudar: (e) => muda({ [k]: milhar ? e.target.value.replace(/\D/g, '').slice(0, 9) : e.target.value.replace('.', ',').replace(/[^\d,]/g, '').slice(0, 6) }) });
+    const g = x && this.tipos()[x.area], dim = x && f.dinheiro ? this.dinheiro(x) : null, teto = x && x.sub === 'Leitura' ? 7 : 40;
+    const campos = !x ? [] : f.dinheiro ? [campo(f.alvo, 'alvo', 'R$', '', true)].concat(f.tem ? [campo(f.tem, 'guardado', 'R$', '', true)] : [], f.divida ? [campo('Juros por mês, se tiver', 'juros', '', '%')] : []) : f.quais ? [] : f.num ? [campo('Hoje', 'de', '', f.num), campo('Quero chegar em', 'ate', '', f.num)] : f.total ? [campo(x.sub === 'Leitura' ? 'Quantos livros?' : 'Quantas aulas tem o curso?', 'total', '', f.total[1], true)] : [];
+    const meta = x ? {
+      area: x.area, nome: x.nome, porque: x.porque, mudarPorque: (e) => muda({ porque: e.target.value }),
+      trocando: s.trocando, trocarTexto: s.trocando ? 'Fechar' : 'Trocar área', trocar: () => this.setState({ trocando: !s.trocando }),
+      areas: chips(nomes, x.area, (nome) => { if (nome !== x.area) muda({ area: nome, sub: '', chegada: '', total: '', medidas: {} }); this.setState({ trocando: false, areas: s.areas.includes(nome) ? s.areas : s.areas.concat(nome) }); }),
+      temSubs: !!g, subs: g ? chips(Object.keys(g), x.sub, (sub) => { if (sub !== x.sub) muda({ sub, esporte: '', quer: 'Praticar toda semana', guardado: '', juros: '', chegada: '', total: '', medidas: {}, de: '', ate: '' }); }) : [],
+      temQuais: !!f.quais, quais: (f.quais || []).map((nome) => { const on = !!x.medidas[nome]; return Object.assign({ nome, on, pick: () => { const m = Object.assign({}, x.medidas); if (on) delete m[nome]; else m[nome] = { de: '', ate: '' }; muda({ medidas: m }); } }, this.marca(on)); }),
+      medidas: (f.quais || []).filter((k) => x.medidas[k]).map((nome) => { const v = x.medidas[nome], ritmo = this.ritmo(x, v, 'cm'); return { nome, ritmo, temRitmo: !!ritmo, campos: [['Hoje', 'de'], ['Quero chegar em', 'ate']].map(([t, k]) => ({ nome: t, rotulo: nome + ', ' + t.toLowerCase(), valor: v[k], mudar: (e) => muda({ medidas: Object.assign({}, x.medidas, { [nome]: Object.assign({}, v, { [k]: e.target.value.replace('.', ',').replace(/[^\d,]/g, '').slice(0, 6) }) }) }) })) }; }),
+      temCampos: campos.length > 0, campos, colunas: f.num ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+      temEsporte: !!f.esporte, esporte: x.esporte, mudarEsporte: (e) => muda({ esporte: e.target.value.slice(0, 40) }),
+      quer: f.esporte ? chips(['Praticar toda semana', 'Alcançar uma marca', 'Participar de um evento'], x.quer, (quer) => muda({ quer, chegada: '' })) : [],
+      temAlvo: !!f.esporte && x.quer !== 'Praticar toda semana', soPraticar: !!f.esporte && x.quer === 'Praticar toda semana', alvoNome: x.quer === 'Alcançar uma marca' ? 'Qual marca?' : 'Qual evento?', alvoExemplo: x.quer === 'Alcançar uma marca' ? 'Ex.: 5 km sem parar' : 'Ex.: torneio do bairro', chegada: x.chegada, mudarChegada: (e) => muda({ chegada: e.target.value.slice(0, 60) }),
+      vaga: !!f.op, opcoes: chips(f.op || [], x.chegada, (chegada) => muda({ chegada })),
+      prazo: x.prazo, mudarPrazo: (e) => muda({ prazo: e.target.value }),
+      prazoTexto: !this.prazoOk(x) ? 'Escolha uma data a partir de 01/01/2027.' : x.prazo === '2027-12-31' ? 'Último dia do ano. Mude se quiser chegar antes ou depois.' : 'Prazo de ' + (f.dinheiro || f.num ? this.meses(x) + (this.meses(x) === 1 ? ' mês' : ' meses') : this.semanas(x) + (this.semanas(x) === 1 ? ' semana' : ' semanas')) + '.',
+      dinheiro: !!f.dinheiro, tituloDinheiro: f.titulo || '', mensalmente: !!f.num, semanal: !f.dinheiro && !f.num, conta: this.conta(x),
+      mensal: dim ? this.reais(dim.mensal) : '', apertado: dim ? this.reais(dim.apertado) : '',
+      apertos: dim ? [60, 70].map((v) => Object.assign({ nome: v + '%', rotulo: 'Mês apertado com ' + v + '% do normal', on: x.aperto === v, pick: () => muda({ aperto: v }) }, this.marca(x.aperto === v))) : [],
+      perguntaPlano: x.sub === 'Leitura' ? 'Quantos dias de leitura por semana?' : 'Quanto cabe na sua semana?',
+      planos: f.dinheiro || f.num ? [] : [
+        { nome: 'Semana normal', valor: this.qtd(x, x.n), fundo: '#CFE2D3', menosRotulo: 'Diminuir o plano normal', maisRotulo: 'Aumentar o plano normal', menos: () => { const v = Math.max(1, x.n - 1); muda({ n: v, m: Math.min(x.m, v) }); }, mais: () => muda({ n: Math.min(teto, x.n + 1) }) },
+        { nome: 'Semana difícil', valor: this.qtd(x, x.m), fundo: '#E4EFE6', menosRotulo: 'Diminuir o plano mínimo', maisRotulo: 'Aumentar o plano mínimo', menos: () => muda({ m: Math.max(1, x.m - 1) }), mais: () => muda({ m: Math.min(x.n, x.m + 1) }) }
+      ]
+    } : { area: '', nome: '', porque: '', prazo: '', areas: [], subs: [], quais: [], medidas: [], quer: [], esporte: '', chegada: '', campos: [], opcoes: [], apertos: [], planos: [] };
+    const soma = (k) => s.metas.reduce((t, y) => { const u = this.forma(y).u; return t + (u ? u[2] * y[k] : 0); }, 0);
+    const premissas = [...new Set(s.metas.map((y) => (this.forma(y).u || [])[3]).filter(Boolean))];
+    const adicionar = () => {
+      const t = s.novo.trim(), area = s.abertaEm; if (!t || !area) return;
+      if (n >= 5) { this.setState({ radar: s.radar.concat(t + ' (' + area + ')'), novo: '', abertaEm: '' }); return; }
+      this.setState({ novo: '', abertaEm: '', seq: s.seq + 1, metas: s.metas.concat(this.nova(s.seq, area, t)) });
+    };
+    const exemplos = { 'Finanças': 'Ex.: quitar o cartão', 'Corpo': 'Ex.: correr 5 km', 'Estudo e crescimento': 'Ex.: terminar um curso', 'Carreira': 'Ex.: mudar de cargo', 'Mente': 'Ex.: dormir melhor', 'Relacionamentos': 'Ex.: ver mais a família', 'Casa': 'Ex.: arrumar o quarto', 'Lazer': 'Ex.: viajar nas férias' };
+    const grupos = nomes.filter((k) => s.areas.includes(k) || s.metas.some((y) => y.area === k)).map((k) => {
+      const metas = s.metas.filter((y) => y.area === k), aberto = s.abertaEm === k;
+      return { nome: k, aberto, vazia: !metas.length && !aberto, acao: aberto ? 'Fechar' : 'Nova meta', rotulo: 'Nova meta em ' + k, exemplo: exemplos[k], abrir: () => this.setState({ abertaEm: aberto ? '' : k, novo: '' }),
+        metas: metas.map((y) => ({ nome: y.nome, rotulo: 'Tirar ' + y.nome, tirar: () => this.setState({ metas: s.metas.filter((q) => q.id !== y.id) }) })) };
+    });
+    return {
+      grupos,
+      corpo: this.corpo,
+      telaAreas: p === 0, telaLista: p === 1, telaMeta: !!x, telaResumo: p === resumoEm, telaFim: p === fimEm,
+      inicio: p === 0 || p === fimEm, podeVoltar: p > 0 && p < fimEm, temBotao: p < fimEm,
+      voltar: () => ir(s.editando ? resumoEm : p - 1), avancar: () => { if (s.editando) return ir(resumoEm); if ((p === 0 && !s.areas.length) || (p === 1 && !n)) return; if (p === 1) this.setState({ metas: s.metas.slice().sort((a, b) => nomes.indexOf(a.area) - nomes.indexOf(b.area)) }); ir(p + 1); }, recomecar: () => ir(resumoEm),
+      etapa: p === 0 ? 'Áreas da vida' : p === 1 ? 'Suas metas' : x ? 'Meta ' + (p - 1) + ' de ' + n : p === resumoEm ? 'Conferir' : 'Tudo certo',
+      botao: s.editando ? 'Salvar e voltar' : p === 0 ? (s.areas.length ? 'Escolher minhas metas' : 'Escolha uma área para seguir') : p === 1 ? (n ? 'Montar meu plano' : 'Inclua uma meta para seguir') : x ? (p - 1 < n ? 'Próxima meta' : 'Conferir meu plano') : 'Começar meu ano',
+      trilhaToda: trilho(total), trilha: trilho(p), pontoX: 7 + p * W,
+      areas: nomes.map((nome) => { const on = s.areas.includes(nome); return Object.assign({ nome, on, pick: () => this.setState({ areas: on ? s.areas.filter((k) => k !== nome) : s.areas.concat(nome) }) }, this.marca(on)); }),
+      contagem: n >= 5 ? 'Você já tem 5, o máximo por vez.' : 'Cabem até 5.',
+      novo: s.novo, digitar: (e) => this.setState({ novo: e.target.value }), adicionar,
+      temRadar: s.radar.length > 0, radar: s.radar.join(', '),
+      meta,
+      temTempo: soma('n') > 0, tempoNormal: this.tempo(soma('n')), tempoMinimo: this.tempo(soma('m')),
+      premissa: premissas.length ? 'Contamos ' + premissas.join(', ').replace(/, ([^,]*)$/, ' e $1') + '.' : 'É a soma das suas horas de estudo.',
+      resumo: s.metas.map((y, i) => ({ nome: y.nome, area: y.area + (y.sub ? ': ' + y.sub : ''), abrir: () => ir(i + 2, true), falta: this.falta(y), plano: this.linha(y) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
