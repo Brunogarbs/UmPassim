@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Scalar.AspNetCore;
 using UmPassim.Api.Autenticacao;
 using UmPassim.Api.Comum;
+using UmPassim.Api.Metas;
 using UmPassim.Infra;
 using UmPassim.Infra.Persistencia;
 
@@ -22,11 +23,12 @@ builder.Services.AddExceptionHandler<TratadorDeExcecoes>();
 // Erros de leitura do corpo viram exceção em todos os ambientes, e o TratadorDeExcecoes responde 400 com "codigo".
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
 builder.Services.AddInfra(builder.Configuration);
 builder.Services.AddAutenticacaoJwt(builder.Configuration);
 builder.Services.AddLimitesDeUso();
+builder.Services.AddScoped<Agenda>();
 builder.Services.Configure<OpcoesDoApp>(builder.Configuration.GetSection(OpcoesDoApp.Secao));
 builder.Services.AddHealthChecks().AddDbContextCheck<UmPassimDbContext>("postgres");
 
@@ -57,6 +59,8 @@ app.MapHealthChecks("/health").AllowAnonymous();
 app.MapHealthChecks("/health/live", new() { Predicate = _ => false }).AllowAnonymous().DisableRateLimiting();
 app.MapAutenticacao();
 app.MapConta();
+app.MapCiclos();
+app.MapMetas();
 
 app.Run();
 

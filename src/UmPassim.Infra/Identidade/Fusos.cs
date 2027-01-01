@@ -13,4 +13,8 @@ public static class Fusos
         fuso is { Length: > 0 and <= TamanhoMaximo } && TimeZoneInfo.TryFindSystemTimeZoneById(fuso, out var achado) && achado.HasIanaId
             ? fuso
             : Padrao;
+
+    /// <summary>Que dia é hoje para quem vive neste fuso.</summary>
+    public static DateOnly Hoje(string fuso, TimeProvider relogio) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(relogio.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById(fuso)).DateTime);
 }
