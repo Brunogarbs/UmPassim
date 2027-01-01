@@ -112,6 +112,11 @@
   display: none;
 }
 
+/* O calendário do navegador acompanha o fundo verde. */
+.sobre-mata input[type="date"] {
+  color-scheme: dark;
+}
+
 /* O preenchimento automático do navegador pintaria o campo de outra cor. */
 input:-webkit-autofill {
   -webkit-text-fill-color: var(--foreground);
@@ -158,6 +163,30 @@ input:-webkit-autofill {
   animation: entrar 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Um número que mudou dá um passinho. */
+@keyframes quicar {
+  40% {
+    transform: translateY(-5px);
+  }
+}
+
+.quicar {
+  display: inline-block;
+  animation: quicar 260ms ease-out;
+}
+
+/* Meta incluída na lista, ou área escolhida. */
+@keyframes chegar {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+}
+
+.chegar {
+  animation: chegar 300ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
 /* Requisito cumprido: a marca cresce e assenta. */
 @keyframes assentar {
   from {
@@ -198,6 +227,8 @@ input:-webkit-autofill {
   .pulo,
   .bolinha,
   .pergunta,
+  .quicar,
+  .chegar,
   .assentar,
   .folhinha {
     animation: none;

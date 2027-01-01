@@ -1,26 +1,53 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { cn } from "@/lib/utils";
 
 const CHAO = 86;
-/** Os três pulos do cadastro, cada um mais alto que o anterior. */
-const PULOS = [
-  { ate: 106, altura: 34 },
-  { ate: 214, altura: 52 },
-  { ate: 326, altura: 70 },
-];
 const INICIO = 16;
+const FIM = 326;
 const DURACAO = 620;
 
+interface PuloDaTrilha {
+  ate: number;
+  altura: number;
+}
+
+/** Os três pulos do cadastro, cada um mais alto que o anterior. */
+const CADASTRO: PuloDaTrilha[] = [
+  { ate: 106, altura: 34 },
+  { ate: 214, altura: 52 },
+  { ate: FIM, altura: 70 },
+];
+
+/** Pulos de mesma largura: um baixo, um alto, como as semanas. */
+export function pulosIguais(quantos: number): PuloDaTrilha[] {
+  const largura = (FIM - INICIO) / quantos;
+  return Array.from({ length: quantos }, (_, i) => ({ ate: INICIO + largura * (i + 1), altura: Math.min(largura * (i % 2 ? 0.95 : 0.6), i % 2 ? 62 : 40) }));
+}
+
 /** Caminho com os primeiros `quantos` pulos. */
-function caminho(quantos: number) {
+function caminho(pulos: PuloDaTrilha[], quantos = pulos.length) {
   let x = INICIO;
   let d = `M${x} ${CHAO}`;
-  for (const { ate, altura } of PULOS.slice(0, quantos)) {
+  for (const { ate, altura } of pulos.slice(0, quantos)) {
     d += `A${(ate - x) / 2} ${altura} 0 0 1 ${ate} ${CHAO}`;
     x = ate;
   }
   return d;
+}
+
+function comprimento(d: string) {
+  const medida = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  medida.setAttribute("d", d);
+  return medida.getTotalLength();
+}
+
+/** Distância, ao longo da trilha, de uma posição como 2,5 (no alto do terceiro pulo). */
+function distanciaAte(pulos: PuloDaTrilha[], posicao: number) {
+  const inteiros = Math.floor(posicao);
+  const antes = inteiros === 0 ? 0 : comprimento(caminho(pulos, inteiros));
+  return inteiros >= pulos.length ? antes : antes + (posicao - inteiros) * (comprimento(caminho(pulos, inteiros + 1)) - antes);
 }
 
 const FOLHINHAS = [
@@ -33,20 +60,19 @@ const FOLHINHAS = [
   [-50, -82, -200, "#cfe2d3"],
 ] as const;
 
-/** A bolinha da marca avança um pulo por resposta. `pulos` é quantos já foram dados, de 0 a 3. */
-export function Trilha({ pulos }: { pulos: number }) {
+/** A bolinha da marca avança pela trilha. `posicao` é quantos pulos já foram dados; as frações ficam no meio do pulo. */
+export function Trilha({ posicao, pulos = CADASTRO, rotulo, className }: { posicao: number; pulos?: PuloDaTrilha[]; rotulo: string; className?: string }) {
   const feito = useRef<SVGPathElement>(null);
   const bolinha = useRef<SVGCircleElement>(null);
   const onde = useRef(0);
+  const completo = caminho(pulos);
 
   useEffect(() => {
     const linha = feito.current;
     const bola = bolinha.current;
     if (!linha || !bola) return;
 
-    const medida = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    medida.setAttribute("d", caminho(pulos));
-    const destino = pulos === 0 ? 0 : medida.getTotalLength();
+    const destino = distanciaAte(pulos, posicao);
     const total = linha.getTotalLength();
     const origem = onde.current;
 
@@ -73,18 +99,22 @@ export function Trilha({ pulos }: { pulos: number }) {
     };
     quadro = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(quadro);
-  }, [pulos]);
+    // O caminho resume os pulos: a lista é outra a cada desenho da tela, mesmo igual.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [completo, posicao]);
 
-  const fim = pulos === PULOS.length;
+  const fim = posicao >= pulos.length;
+  const topo = CHAO - Math.max(...pulos.map((p) => p.altura)) - 16;
+  const grossura = pulos.length > 3 ? 5 : 7;
   return (
-    <svg role="img" aria-label={fim ? "Cadastro feito" : `Passo ${pulos + 1} de ${PULOS.length}`} viewBox="0 0 342 102" className="w-full overflow-visible" fill="none" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
-      <path d={caminho(3)} stroke="#4a7b6c" />
-      <path ref={feito} d={caminho(3)} stroke="#ffffff" strokeDasharray="0 999" />
+    <svg role="img" aria-label={rotulo} viewBox={`0 ${topo} 342 ${102 - topo}`} className={cn("w-full overflow-visible", className)} fill="none" strokeWidth={grossura} strokeLinecap="round" strokeLinejoin="round">
+      <path d={completo} stroke="#4a7b6c" />
+      <path ref={feito} d={completo} stroke="#ffffff" strokeDasharray="0 999" />
       {fim &&
         FOLHINHAS.map(([x, y, giro, cor]) => (
           <ellipse
             key={`${x}${y}`}
-            cx={PULOS[2].ate}
+            cx={FIM}
             cy={CHAO}
             rx="6"
             ry="3"
@@ -94,7 +124,7 @@ export function Trilha({ pulos }: { pulos: number }) {
             style={{ "--x": `${x}px`, "--y": `${y}px`, "--giro": `${giro}deg` } as React.CSSProperties}
           />
         ))}
-      <circle ref={bolinha} cx={INICIO} cy={CHAO} r="11" className="fill-pessego" />
+      <circle ref={bolinha} cx={INICIO} cy={CHAO} r={grossura * 1.6} className="fill-pessego" />
     </svg>
   );
 }

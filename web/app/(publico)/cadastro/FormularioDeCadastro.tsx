@@ -88,7 +88,7 @@ export function FormularioDeCadastro() {
   return (
     <div className="flex flex-col gap-6">
       {/* Fora do formulário para continuar a mesma até o último pulo. */}
-      <Trilha pulos={passo} />
+      <Trilha posicao={passo} rotulo={passo === FEITO ? "Cadastro feito" : `Passo ${passo + 1} de ${FEITO}`} />
       {passo === FEITO ? (
         <EmailEnviado email={email} corrigir={() => irPara(EMAIL)} />
       ) : (
