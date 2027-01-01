@@ -230,6 +230,7 @@ public class AutenticacaoTests(ApiFixture api)
         Assert.StartsWith(saudacao, mensagem.Corpo);
         Assert.Contains("24 horas", mensagem.Corpo);
         Assert.Contains($"href=\"https://app.teste/confirmar-email?usuarioId={usuarioId}&amp;token={token}\"", mensagem.Html);
+        Assert.Equal(2, mensagem.Html!.Split(token).Length); // só no botão: o endereço enorme não aparece para quem lê
         Assert.DoesNotContain("golpe", mensagem.Corpo + mensagem.Html);
         Assert.DoesNotContain("<b>", mensagem.Html);
     }

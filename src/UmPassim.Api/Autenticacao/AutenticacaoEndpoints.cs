@@ -85,7 +85,7 @@ public static class AutenticacaoEndpoints
         var usuario = await usuarios.FindByEmailAsync(req.Email!.Trim());
 
         var credenciaisInvalidas = Problemas.Erro(StatusCodes.Status401Unauthorized, "credenciais_invalidas",
-            "E-mail ou senha incorretos. Depois de várias tentativas erradas, a entrada fica bloqueada por alguns minutos; redefinir a senha libera na hora.");
+            "E-mail ou senha incorretos. Se não lembrar, toque em “Esqueci a senha” e crie uma nova.");
         if (usuario is null || await usuarios.IsLockedOutAsync(usuario))
         {
             embaralhador.VerifyHashedPassword(SemConta, _hashDeNinguem ??= embaralhador.HashPassword(SemConta, Guid.NewGuid().ToString()), req.Senha!);

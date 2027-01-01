@@ -13,6 +13,7 @@ public sealed record ModeloDeEmail(
         var saudacao = NomeEmEmail.Primeiro(Nome) is { } nome ? $"Olá, {nome}!" : "Olá!";
         var texto = $"{saudacao}\n\n{Pedido}\n\n{Botao}:\n{Link}\n\n{Validade}\n\n{Ressalva}";
 
+        // O endereço por extenso fica só no texto puro: no HTML o botão basta, e o link com token é enorme.
         // Estilo inline e tabela: é o que Gmail e Outlook respeitam.
         var html = $"""
             <!doctype html>
@@ -26,7 +27,7 @@ public sealed record ModeloDeEmail(
             <h1 style="margin:0 0 12px;font-size:20px">{Html(Titulo)}</h1>
             <p style="margin:0 0 20px">{Html(saudacao)} {Html(Pedido)}</p>
             <a href="{Html(Link)}" style="display:inline-block;background:#FFB595;color:#17332B;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:12px">{Html(Botao)}</a>
-            <p style="margin:20px 0 0;font-size:13px;color:#56736A">{Html(Validade)} Se o botão não abrir, copie este endereço no navegador:<br><span style="word-break:break-all">{Html(Link)}</span></p>
+            <p style="margin:20px 0 0;font-size:13px;color:#56736A">{Html(Validade)}</p>
             <p style="margin:16px 0 0;font-size:13px;color:#56736A">{Html(Ressalva)}</p>
             </td></tr></table></td></tr></table>
             </body></html>
