@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using UmPassim.Domain.Ciclos;
+using UmPassim.Domain.Metas;
 using UmPassim.Infra.Identidade;
 
 namespace UmPassim.Infra.Persistencia;
@@ -14,6 +16,10 @@ public sealed class UmPassimDbContext(DbContextOptions<UmPassimDbContext> option
 
     /// <summary>Chaves do Data Protection (tokens de confirmação de e-mail e redefinição de senha).</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    public DbSet<Ciclo> Ciclos => Set<Ciclo>();
+
+    public DbSet<Meta> Metas => Set<Meta>();
 
     /// <summary>Configuração única do provider, usada pela DI e pela factory de design-time.</summary>
     public static void Configurar(DbContextOptionsBuilder options, string connectionString) =>

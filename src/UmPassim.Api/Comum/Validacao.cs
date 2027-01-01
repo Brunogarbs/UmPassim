@@ -24,6 +24,9 @@ public sealed class Validacao
         return this;
     }
 
+    public Validacao TextoOpcional(string campo, string? valor, int tamanhoMaximo) =>
+        string.IsNullOrWhiteSpace(valor) ? this : Texto(campo, valor, tamanhoMaximo);
+
     public Validacao Obrigatorio<T>(string campo, T? valor) where T : struct =>
         valor is null ? Erro(campo, "Obrigatório.") : this;
 

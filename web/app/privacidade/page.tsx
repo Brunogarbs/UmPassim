@@ -6,7 +6,7 @@ import { Titulo } from "@/components/Titulo";
 export const metadata: Metadata = { title: "Privacidade" };
 
 /** Aberta a todos. Ao mudar o que o app guarda ou por onde os dados passam, atualize o texto e a data. */
-const ATUALIZADA_EM = "31 de dezembro de 2026";
+const ATUALIZADA_EM = "1º de janeiro de 2027";
 
 export default function PaginaPrivacidade() {
   // Lido no build: trocar a variável exige publicar de novo.
@@ -25,10 +25,12 @@ export default function PaginaPrivacidade() {
 
         <Secao titulo="O que guardamos">
           <p>Seu nome, seu e-mail, o fuso horário do seu aparelho e sua senha. A senha fica embaralhada (hash): ninguém consegue lê-la.</p>
+          <p>Também o que você escreve nas suas metas: os textos, os prazos, os ritmos e, se a meta pedir, valores em dinheiro, peso e medidas.</p>
+          <p>Enquanto você monta um plano, as respostas ficam só no seu aparelho. Elas somem dele quando você conclui ou sai da conta.</p>
         </Secao>
 
         <Secao titulo="Para que usamos">
-          <p>Só para o app funcionar: entrar na conta, saber que dia é hoje para você, confirmar seu e-mail e trocar a senha. Não há anúncios, e não vendemos dados.</p>
+          <p>Só para o app funcionar: montar seu plano e fazer as contas dele, entrar na conta, saber que dia é hoje para você, confirmar seu e-mail e trocar a senha. Não há anúncios, e não vendemos dados.</p>
         </Secao>
 
         <Secao titulo="Quem vê">

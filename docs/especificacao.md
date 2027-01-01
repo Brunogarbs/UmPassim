@@ -1,6 +1,6 @@
 # UmPassim: especificação
 
-Atualizada em 31/12/2026. Protótipo clicável: https://claude.ai/artifact/7VtQXdZ8buPVdC6VaJsJUo
+Atualizada em 01/01/2027. Protótipo clicável: https://claude.ai/artifact/7VtQXdZ8buPVdC6VaJsJUo
 
 ## 1. Metas
 
@@ -24,6 +24,15 @@ Atualizada em 31/12/2026. Protótipo clicável: https://claude.ai/artifact/7VtQX
 | Mente, Relacionamentos, Casa, Lazer | nenhuma | semanal | vez | onde quer chegar |
 
 Toda meta também tem título, porquê (opcional) e prazo. Meta semanal tem **ritmo normal** e **ritmo mínimo** (1 ≤ mínimo ≤ normal).
+
+**Montagem** (decidido na etapa 3):
+
+- A pessoa escolhe as áreas, escreve as metas e responde **uma pergunta por vez** sobre cada uma. `docs/telas/Main.dc.html` vale para textos e ordem, não para a página única.
+- Sem "aonde quer chegar" a meta é criada, com um lembrete. O que entra em conta (valor, medidas, total de livros ou aulas, prazo e ritmo) é obrigatório.
+- Até concluir, as respostas ficam **só no aparelho**. Somem ao concluir ou ao sair da conta.
+- Sem vaga entre as 5, a meta vai para o Radar só com área e título. O plano é feito ao trazê-la para agora.
+- Limites: 50 metas no Radar, prazo de até 30 anos, 40 unidades por semana (leitura, 7 dias).
+- Tempo estimado da semana: 1h por treino, hora ou vez, 45 min por aula, 30 min por candidatura e 20 min por dia de leitura. As metas que já estão ativas entram na soma.
 
 ## 2. Ciclo, prazo e semana
 
@@ -159,8 +168,10 @@ Todas as outras rotas exigem login.
 
 | Rota | Função |
 | --- | --- |
-| `POST /cycles` | cria o ciclo |
-| `POST /goals` · `PUT /goals/{id}` | cria com o primeiro plano · corrige os textos |
+| `POST /cycles` | cria o ciclo; repetir devolve o mesmo |
+| `GET /goals` | metas, ciclo, vagas e primeira semana |
+| `POST /goals/preview` | as contas de até 5 planos, sem gravar, com o que falta responder |
+| `POST /goals` · `PUT /goals/{id}` | cria uma ou mais metas, todas ou nenhuma (sem plano, vão para o Radar) · corrige os textos |
 | `POST /goals/{id}/activate` | tira do Radar, valida o limite de 5 |
 | `GET /calendar/{ano}/{mes}` | registros do mês e pulo de cada semana |
 | `PUT /goals/{id}/entries/{data}` | grava a quantidade do dia; zero apaga |
@@ -184,6 +195,7 @@ Site na Vercel, API no Render (Docker, Virgínia), banco no Neon. No plano gratu
 
 ## 12. Em aberto (perguntar, não decidir sozinho)
 
+- Pausar, concluir e abandonar uma meta: como funcionam e o que acontece com a vaga? Até lá, com 5 ativas, nada sai do Radar.
 - Leitura e curso: em que momento a pessoa marca um livro ou o curso como terminado?
 - Uma meta criada no meio do mês já conta aquele mês na parcela? Hoje conta.
 - Uma semana sem nenhuma meta semanal ativa, no meio de outras, quebra a sequência ou é ignorada? (etapa 5)

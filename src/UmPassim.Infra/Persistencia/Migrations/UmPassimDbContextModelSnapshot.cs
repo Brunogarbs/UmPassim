@@ -16,7 +16,7 @@ partial class UmPassimDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231154152_Inicial";
+    public override string LastMigrationId => "20270101022006_Metas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -129,6 +129,218 @@ partial class UmPassimDbContextModelSnapshot : ModelSnapshot
                     .HasName("pk_usuario_tokens");
 
                 b.ToTable("usuario_tokens");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Ciclos.Ciclo", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateOnly>("Fim")
+                    .HasColumnType("date")
+                    .HasColumnName("fim");
+
+                b.Property<DateOnly>("Inicio")
+                    .HasColumnType("date")
+                    .HasColumnName("inicio");
+
+                b.Property<string>("Titulo")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("titulo");
+
+                b.Property<Guid>("UsuarioId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("usuario_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_ciclos");
+
+                b.HasIndex("UsuarioId", "Inicio")
+                    .IsUnique()
+                    .HasDatabaseName("ix_ciclos_usuario_id_inicio");
+
+                b.ToTable("ciclos");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Metas.Indicador", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Medida")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("medida");
+
+                b.Property<Guid>("MetaId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("meta_id");
+
+                b.Property<decimal>("ValorDesejado")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)")
+                    .HasColumnName("valor_desejado");
+
+                b.Property<decimal>("ValorInicial")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)")
+                    .HasColumnName("valor_inicial");
+
+                b.HasKey("Id")
+                    .HasName("pk_indicadores");
+
+                b.HasIndex("MetaId", "Medida")
+                    .IsUnique()
+                    .HasDatabaseName("ix_indicadores_meta_id_medida");
+
+                b.ToTable("indicadores");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Metas.Meta", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Area")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("area");
+
+                b.Property<Guid>("CicloId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("ciclo_id");
+
+                b.Property<string>("Esporte")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)")
+                    .HasColumnName("esporte");
+
+                b.Property<DateOnly>("IncluidaEm")
+                    .HasColumnType("date")
+                    .HasColumnName("incluida_em");
+
+                b.Property<string>("ObjetivoNoEsporte")
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("objetivo_no_esporte");
+
+                b.Property<string>("OndeQuerChegar")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("onde_quer_chegar");
+
+                b.Property<string>("Porque")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("porque");
+
+                b.Property<string>("Situacao")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("situacao");
+
+                b.Property<string>("Subcategoria")
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("subcategoria");
+
+                b.Property<string>("Titulo")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)")
+                    .HasColumnName("titulo");
+
+                b.Property<Guid>("UsuarioId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("usuario_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_metas");
+
+                b.HasIndex("CicloId")
+                    .HasDatabaseName("ix_metas_ciclo_id");
+
+                b.HasIndex("UsuarioId")
+                    .HasDatabaseName("ix_metas_usuario_id");
+
+                b.ToTable("metas");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Metas.Plano", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal?>("JurosAoMes")
+                    .HasPrecision(7, 4)
+                    .HasColumnType("numeric(7,4)")
+                    .HasColumnName("juros_ao_mes");
+
+                b.Property<Guid>("MetaId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("meta_id");
+
+                b.Property<string>("Motivo")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("motivo");
+
+                b.Property<decimal?>("Parcela")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)")
+                    .HasColumnName("parcela");
+
+                b.Property<int?>("PercentualApertado")
+                    .HasColumnType("integer")
+                    .HasColumnName("percentual_apertado");
+
+                b.Property<DateOnly>("Prazo")
+                    .HasColumnType("date")
+                    .HasColumnName("prazo");
+
+                b.Property<int?>("RitmoMinimo")
+                    .HasColumnType("integer")
+                    .HasColumnName("ritmo_minimo");
+
+                b.Property<int?>("RitmoNormal")
+                    .HasColumnType("integer")
+                    .HasColumnName("ritmo_normal");
+
+                b.Property<decimal?>("ValorDesejado")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)")
+                    .HasColumnName("valor_desejado");
+
+                b.Property<decimal?>("ValorInicial")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)")
+                    .HasColumnName("valor_inicial");
+
+                b.Property<int>("Versao")
+                    .HasColumnType("integer")
+                    .HasColumnName("versao");
+
+                b.Property<DateOnly>("VigenteDesde")
+                    .HasColumnType("date")
+                    .HasColumnName("vigente_desde");
+
+                b.HasKey("Id")
+                    .HasName("pk_planos");
+
+                b.HasIndex("MetaId", "Versao")
+                    .IsUnique()
+                    .HasDatabaseName("ix_planos_meta_id_versao");
+
+                b.ToTable("planos");
             });
 
         modelBuilder.Entity("UmPassim.Infra.Identidade.Usuario", b =>
@@ -259,6 +471,60 @@ partial class UmPassimDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_usuario_tokens_usuarios_user_id");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Ciclos.Ciclo", b =>
+            {
+                b.HasOne("UmPassim.Infra.Identidade.Usuario", null)
+                    .WithMany()
+                    .HasForeignKey("UsuarioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_ciclos_usuarios_usuario_id");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Metas.Indicador", b =>
+            {
+                b.HasOne("UmPassim.Domain.Metas.Meta", null)
+                    .WithMany("Indicadores")
+                    .HasForeignKey("MetaId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_indicadores_metas_meta_id");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Metas.Meta", b =>
+            {
+                b.HasOne("UmPassim.Domain.Ciclos.Ciclo", null)
+                    .WithMany()
+                    .HasForeignKey("CicloId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_metas_ciclos_ciclo_id");
+
+                b.HasOne("UmPassim.Infra.Identidade.Usuario", null)
+                    .WithMany()
+                    .HasForeignKey("UsuarioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_metas_usuarios_usuario_id");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Metas.Plano", b =>
+            {
+                b.HasOne("UmPassim.Domain.Metas.Meta", null)
+                    .WithMany("Planos")
+                    .HasForeignKey("MetaId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_planos_metas_meta_id");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Metas.Meta", b =>
+            {
+                b.Navigation("Indicadores");
+
+                b.Navigation("Planos");
             });
 #pragma warning restore 612, 618
     }

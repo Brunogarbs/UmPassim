@@ -2,6 +2,7 @@
 
 import useSWR, { type SWRConfiguration } from "swr";
 import { comEspera } from "./espera";
+import { apagarRascunho } from "./metas/guardado";
 import { ErroDaApi, erroDaResposta, semConexao } from "./erros";
 
 type Metodo = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -68,6 +69,7 @@ export async function entrar(email: string, senha: string) {
 }
 
 export async function sair() {
+  apagarRascunho();
   await fetch("/api/sessao", { method: "DELETE" });
   // Navegação completa de propósito: descarta o cache do SWR da sessão encerrada.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
