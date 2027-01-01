@@ -20,7 +20,7 @@ export function ConfirmacaoDeEmail() {
 
   if (!usuarioId || !token || erro?.codigo === "token_invalido")
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <Titulo titulo="Este link não vale mais">
           {erro?.message ?? "O link de confirmação está incompleto."} Entre com seu e-mail e senha: se faltar confirmar, dá para pedir outro link lá.
         </Titulo>
@@ -44,7 +44,7 @@ export function ConfirmacaoDeEmail() {
 
   const erroDaSenha = erro?.campo("senha");
   return (
-    <Formulario erro={erro} onSubmit={aoEnviar} className="flex flex-col gap-5">
+    <Formulario erro={erro} onSubmit={aoEnviar} className="flex flex-col gap-6">
       <Titulo titulo="Confirmar e-mail">Para ativar a conta, digite a senha que você criou no cadastro.</Titulo>
       {erro && !erroDaSenha && <Aviso tom="atencao">{erro.message}</Aviso>}
       <CampoDeSenha nome="senha" rotulo="Senha" autoComplete="current-password" required value={senha} onChange={(e) => setSenha(e.target.value)} erro={erroDaSenha} />

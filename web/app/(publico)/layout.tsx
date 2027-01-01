@@ -5,17 +5,16 @@ import { Marca } from "@/components/Marca";
 
 export default function LayoutPublico({ children }: LayoutProps<"/">) {
   return (
-    <>
+    <div className="sobre-mata flex flex-1 flex-col">
       <AcordarServidor />
-      <header className="bg-mata px-6 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-7 text-white">
-        <div className="mx-auto max-w-sm">
-          <Marca grande />
-          <p className="mt-2.5">Um passim por semana.</p>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-sm flex-1 px-6 pt-7 pb-[calc(2.5rem+env(safe-area-inset-bottom))] sm:px-0">
-        <Suspense fallback={<Carregando linhas={2} />}>{children}</Suspense>
-      </main>
-    </>
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] sm:pt-16">
+        <header>
+          <Marca />
+        </header>
+        <main className="flex flex-1 flex-col pt-6">
+          <Suspense fallback={<Carregando linhas={2} />}>{children}</Suspense>
+        </main>
+      </div>
+    </div>
   );
 }

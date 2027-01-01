@@ -5,7 +5,7 @@ import { Alert, AlertDescription } from "./ui/alert";
 /** Recado na tela. `atencao` pede algo da pessoa: usa pêssego, nunca vermelho. */
 export function Aviso({ tom = "info", children, className }: { tom?: "atencao" | "info"; children: ReactNode; className?: string }) {
   return (
-    <Alert role={tom === "atencao" ? "alert" : "status"} className={cn(tom === "atencao" ? "border-pessego bg-pessego/25" : "border-salvia bg-salvia", className)}>
+    <Alert role={tom === "atencao" ? "alert" : "status"} className={cn("text-sombra", tom === "atencao" ? "border-pessego bg-[#ffe4d8]" : "border-salvia bg-salvia", className)}>
       <AlertDescription>{children}</AlertDescription>
     </Alert>
   );

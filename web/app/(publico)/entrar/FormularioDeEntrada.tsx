@@ -37,8 +37,8 @@ export function FormularioDeEntrada() {
   }
 
   return (
-    <Formulario erro={erro} onSubmit={aoEnviar} className="flex flex-col gap-5">
-      <Titulo titulo="Entrar" />
+    <Formulario erro={erro} onSubmit={aoEnviar} className="flex flex-col gap-6">
+      <Titulo titulo="Que bom te ver de novo">Entre para continuar de onde parou.</Titulo>
       {!erro && parametros.get("confirmado") && <Aviso>E-mail confirmado! Agora é só entrar.</Aviso>}
       {!erro && parametros.get("redefinida") && <Aviso>Senha alterada. Entre com a nova senha.</Aviso>}
       {erro && Object.keys(erro.campos).length === 0 && (

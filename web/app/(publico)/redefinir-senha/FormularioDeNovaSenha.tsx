@@ -18,11 +18,11 @@ export function FormularioDeNovaSenha() {
   const token = parametros.get("token");
   const [senha, setSenha] = useState(SENHA_VAZIA);
   const [tentouEnviar, setTentouEnviar] = useState(false);
-  const { carregando, erro, enviar } = useEnvio();
+  const { carregando, erro, enviar, limparErro } = useEnvio();
 
   if (!usuarioId || !token)
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <Titulo titulo="Link incompleto">Peça um novo para criar sua senha.</Titulo>
         <LinkBotao href="/esqueci-senha">Pedir novo link</LinkBotao>
       </div>
@@ -41,7 +41,7 @@ export function FormularioDeNovaSenha() {
 
   const erroDoCampo = erro?.campo("novaSenha") ?? erro?.campo("senha");
   return (
-    <Formulario erro={erro} onSubmit={aoEnviar} className="flex flex-col gap-5">
+    <Formulario erro={erro} onSubmit={aoEnviar} className="flex flex-col gap-6">
       <Titulo titulo="Criar nova senha" />
       {erro && !erroDoCampo && (
         <Aviso tom="atencao">
@@ -53,7 +53,7 @@ export function FormularioDeNovaSenha() {
           )}
         </Aviso>
       )}
-      <CamposDeSenha rotulo="Nova senha" valor={senha} aoMudar={setSenha} erro={erroDoCampo} tentouEnviar={tentouEnviar} />
+      <CamposDeSenha rotulo="Nova senha" valor={senha} aoMudar={(nova) => (setSenha(nova), limparErro())} erro={erroDoCampo} tentouEnviar={tentouEnviar} />
       <Botao type="submit" carregando={carregando}>
         Salvar nova senha
       </Botao>

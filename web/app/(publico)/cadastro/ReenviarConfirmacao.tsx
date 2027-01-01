@@ -27,7 +27,7 @@ export function ReenviarConfirmacao({ email }: { email: string }) {
     });
     if (!ok) return;
     setFalta(INTERVALO);
-    setMensagem("Enviamos um novo link.");
+    setMensagem("Enviamos outro e-mail.");
   }
 
   return (

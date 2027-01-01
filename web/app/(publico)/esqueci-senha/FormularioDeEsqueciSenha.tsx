@@ -25,7 +25,7 @@ export function FormularioDeEsqueciSenha() {
   }
 
   return (
-    <Formulario erro={erro} onSubmit={aoEnviar} className="flex flex-col gap-5">
+    <Formulario erro={erro} onSubmit={aoEnviar} className="flex flex-col gap-6">
       {enviado ? (
         <Titulo titulo="Confira seu e-mail">Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha.</Titulo>
       ) : (

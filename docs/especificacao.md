@@ -151,6 +151,8 @@ Progresso, ritmo e pulo são calculados, nunca gravados. Dinheiro guardado é um
 
 - Entra-se **só com o e-mail**; não existe nome de usuário.
 - O cadastro recebe o fuso do aparelho. Fuso desconhecido vira `America/Sao_Paulo` e nunca impede o cadastro. O dia do check-in começa como domingo.
+- O cadastro é uma pergunta por vez: nome, e-mail e senha (repetida, para a pessoa ter certeza do que digitou).
+- Só entra quem confirmou pelo botão do e-mail. O HTML do e-mail mostra só o botão, sem o endereço por extenso.
 - `POST /me/delete` pede a senha e **apaga** a conta e tudo o que é dela, sem deixar linha anônima. Toda tabela nova ligada ao usuário sai em cascata com ele.
 
 Todas as outras rotas exigem login.
