@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <UserSecretsId>4fcbdabd-37f9-4fed-b352-b25205d35a8d</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <!-- Só para trocar a versão indireta 10.0.2, com vulnerabilidade (GHSA-jhxf-6qff-p2jg). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="11.0.1" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\UmPassim.Domain\UmPassim.Domain.csproj" />
+    <ProjectReference Include="..\UmPassim.Infra\UmPassim.Infra.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="UmPassim.Api.Tests" />
+  </ItemGroup>
+
+</Project>

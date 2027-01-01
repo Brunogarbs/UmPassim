@@ -1,0 +1,70 @@
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using UmPassim.Infra.Email;
+using UmPassim.Infra.Identidade;
+using UmPassim.Infra.Persistencia;
+using UmPassim.Infra.Site;
+
+namespace UmPassim.Infra;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfra(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString(UmPassimDbContext.NomeDaConnectionString)
+            ?? throw new InvalidOperationException(
+                $"Connection string '{UmPassimDbContext.NomeDaConnectionString}' não configurada (ConnectionStrings:{UmPassimDbContext.NomeDaConnectionString}).");
+
+        services.AddDbContext<UmPassimDbContext>(options => UmPassimDbContext.Configurar(options, connectionString));
+
+        // Chaves no Postgres: tokens de e-mail/senha continuam válidos após reiniciar ou escalar a Api.
+        services.AddDataProtection()
+            .SetApplicationName("umpassim")
+            .PersistKeysToDbContext<UmPassimDbContext>();
+
+        services
+            .AddIdentityCore<Usuario>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.SignIn.RequireConfirmedEmail = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = false;
+                // Folgado, porque qualquer um pode errar a senha dos outros; quem testa senhas em massa para no limite por IP.
+                options.Lockout.MaxFailedAccessAttempts = 10;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            })
+            .AddEntityFrameworkStores<UmPassimDbContext>()
+            .AddDefaultTokenProviders()
+            .AddErrorDescriber<ErrosDoIdentityEmPortugues>();
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddEmail(configuration);
+
+        return services;
+    }
+
+    private static void AddEmail(this IServiceCollection services, IConfiguration configuration)
+    {
+        var secao = configuration.GetSection(OpcoesDeEmail.Secao);
+        var opcoes = secao.Get<OpcoesDeEmail>() ?? new OpcoesDeEmail();
+        // Sem e-mail ninguém confirma a conta: melhor a Api nem subir do que descobrir isso pelo usuário.
+        if (opcoes.Problema() is { } problema)
+            throw new InvalidOperationException(problema);
+
+        services.Configure<OpcoesDeEmail>(secao);
+        if (opcoes.SomenteLog)
+            services.AddSingleton<ITransporteDeEmail, TransporteNoLog>();
+        else if (opcoes.PeloSite)
+            services.AddSingleton<ITransporteDeEmail>(new TransportePeloSite(ConexaoComOSite.Criar(configuration, "Email:PeloSite")));
+        else
+            services.AddSingleton<ITransporteDeEmail, TransporteSmtp>();
+
+        services.AddSingleton<FilaDeEmails>();
+        services.AddHostedService(s => s.GetRequiredService<FilaDeEmails>());
+        services.TryAddSingleton<IEnviadorDeEmail>(s => s.GetRequiredService<FilaDeEmails>());
+    }
+}

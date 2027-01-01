@@ -1,0 +1,30 @@
+# Blueprint do Render: a Api, no plano gratuito. O banco fica no Neon e o site (web/) na Vercel.
+# Passo a passo, e como passar para o plano pago, em docs/publicar.md.
+services:
+  - type: web
+    name: umpassim-api
+    runtime: docker
+    plan: free # dorme com 15 minutos sem uso e bloqueia SMTP
+    region: virginia # perto do Neon (aws-us-east-1)
+    branch: main
+    buildFilter:
+      paths: [src/**, Dockerfile, .dockerignore, Directory.Build.props, render.yaml]
+    healthCheckPath: /health/live # sem tocar no banco, para o Neon poder descansar
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ConnectionStrings__UmPassim
+        sync: false
+      # O plano gratuito não tem preDeployCommand: a Api atualiza o banco ao subir.
+      - key: Banco__MigrarAoIniciar
+        value: "true"
+      - key: Jwt__Chave
+        generateValue: true
+      # Copie o valor gerado para SEGREDO_DO_FRONT na Vercel.
+      - key: App__SegredoDoFront
+        generateValue: true
+      - key: App__UrlDoFront
+        sync: false
+      # Os e-mails saem pelo site, que na Vercel pode usar SMTP.
+      - key: Email__PeloSite
+        value: "true"

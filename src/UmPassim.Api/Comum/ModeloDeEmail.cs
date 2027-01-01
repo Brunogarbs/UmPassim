@@ -1,0 +1,52 @@
+using System.Net;
+using UmPassim.Infra.Email;
+
+namespace UmPassim.Api.Comum;
+
+/// <summary>O visual de todos os e-mails do app: um título, um pedido e um botão. Sempre com texto puro e HTML.</summary>
+/// <param name="Nome">Nome completo de quem recebe, se conhecido.</param>
+public sealed record ModeloDeEmail(
+    string Para, string? Nome, string Assunto, string Titulo, string Pedido, string Botao, string Link, string Validade, string Ressalva)
+{
+    public MensagemDeEmail Montar()
+    {
+        var saudacao = NomeEmEmail.Primeiro(Nome) is { } nome ? $"Olá, {nome}!" : "Olá!";
+        var texto = $"{saudacao}\n\n{Pedido}\n\n{Botao}:\n{Link}\n\n{Validade}\n\n{Ressalva}";
+
+        // O endereço por extenso fica só no texto puro: no HTML o botão basta, e o link com token é enorme.
+        // Estilo inline e tabela: é o que Gmail e Outlook respeitam.
+        var html = $"""
+            <!doctype html>
+            <html lang="pt-BR">
+            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{Html(Assunto)}</title></head>
+            <body style="margin:0;background:#F3F8F4;font-family:Gabarito,Helvetica,Arial,sans-serif;color:#17332B">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border:1px solid #CFE2D3;border-radius:16px">
+            <tr><td style="padding:28px 28px 20px;border-bottom:1px solid #CFE2D3;font-size:22px;font-weight:bold"><span style="color:#2F6354">UmPassim</span></td></tr>
+            <tr><td style="padding:24px 28px 28px;font-size:16px;line-height:1.5">
+            <h1 style="margin:0 0 12px;font-size:20px">{Html(Titulo)}</h1>
+            <p style="margin:0 0 20px">{Html(saudacao)} {Html(Pedido)}</p>
+            <a href="{Html(Link)}" style="display:inline-block;background:#FFB595;color:#17332B;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:12px">{Html(Botao)}</a>
+            <p style="margin:20px 0 0;font-size:13px;color:#56736A">{Html(Validade)}</p>
+            <p style="margin:16px 0 0;font-size:13px;color:#56736A">{Html(Ressalva)}</p>
+            </td></tr></table></td></tr></table>
+            </body></html>
+            """;
+        return new MensagemDeEmail(Para, Assunto, texto, html);
+    }
+
+    private static string Html(string texto) => WebUtility.HtmlEncode(texto);
+}
+
+/// <summary>
+/// Nomes são texto livre de um usuário e o e-mail pode ir para outra pessoa: só entra na mensagem o que parece
+/// nome mesmo, para o app não virar um jeito de mandar link ou propaganda para terceiros.
+/// </summary>
+public static class NomeEmEmail
+{
+    public static string? Primeiro(string? nome)
+    {
+        var primeiro = nome?.Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        return primeiro is { Length: <= 30 } && primeiro.All(c => char.IsLetter(c) || c is '-' or '\'') ? primeiro : null;
+    }
+}
