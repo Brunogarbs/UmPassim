@@ -41,7 +41,7 @@ export function FormularioDeCadastro() {
       setFalta(undefined);
       limparErro();
     });
-    pergunta.current?.querySelector("input")?.focus({ preventScroll: true });
+    pergunta.current?.querySelector<HTMLInputElement>("input:not([readonly])")?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   }
 
