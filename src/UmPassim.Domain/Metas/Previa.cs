@@ -24,6 +24,7 @@ public sealed record PreviaDeDinheiro(
 /// <param name="AulasPorSemanaNecessarias">Só no curso que não termina até o prazo no ritmo normal.</param>
 public sealed record PreviaSemanal(
     Unidade Unidade,
+    int MinutosPorUnidade,
     int MinutosNormal,
     int MinutosMinimo,
     int? TotalNormal,

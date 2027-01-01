@@ -75,7 +75,7 @@ public static class CalculoDaPrevia
     {
         var (normal, minimo) = (dados.RitmoNormal!.Value, dados.RitmoMinimo!.Value);
         var previa = new PreviaSemanal(
-            tipo.Unidade!.Value, normal * tipo.MinutosPorUnidade, minimo * tipo.MinutosPorUnidade, normal * semanas, minimo * semanas);
+            tipo.Unidade!.Value, tipo.MinutosPorUnidade, normal * tipo.MinutosPorUnidade, minimo * tipo.MinutosPorUnidade, normal * semanas, minimo * semanas);
         if (!temTotal || meses is null || semanas is null)
             return previa;
 
