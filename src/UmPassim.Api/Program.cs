@@ -3,6 +3,7 @@ using Scalar.AspNetCore;
 using UmPassim.Api.Autenticacao;
 using UmPassim.Api.Comum;
 using UmPassim.Api.Metas;
+using UmPassim.Api.Semanas;
 using UmPassim.Infra;
 using UmPassim.Infra.Persistencia;
 
@@ -29,6 +30,7 @@ builder.Services.AddInfra(builder.Configuration);
 builder.Services.AddAutenticacaoJwt(builder.Configuration);
 builder.Services.AddLimitesDeUso();
 builder.Services.AddScoped<Agenda>();
+builder.Services.AddScoped<Acompanhamentos>();
 builder.Services.Configure<OpcoesDoApp>(builder.Configuration.GetSection(OpcoesDoApp.Secao));
 builder.Services.AddHealthChecks().AddDbContextCheck<UmPassimDbContext>("postgres");
 
@@ -61,6 +63,9 @@ app.MapAutenticacao();
 app.MapConta();
 app.MapCiclos();
 app.MapMetas();
+app.MapCalendario();
+app.MapRegistros();
+app.MapCheckIns();
 
 app.Run();
 

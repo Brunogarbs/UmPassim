@@ -58,6 +58,21 @@ public sealed class Meta : Entidade
 
     public Plano? PlanoVigente => _planos.MaxBy(p => p.Versao);
 
+    /// <summary>Nulo no Radar, onde a meta ainda pode não ter subcategoria.</summary>
+    public TipoDeMeta? Tipo => _planos.Count == 0 ? null : TipoDeMeta.De(Area, Subcategoria);
+
+    /// <summary>O combinado que valia naquela semana, ou nulo se a meta não é semanal ou não corria nela.</summary>
+    public Plano? PlanoDaSemana(Semana semana) =>
+        Situacao == SituacaoDaMeta.Ativa && Tipo?.Acompanhamento == Acompanhamento.Semanal
+            ? _planos.Where(p => p.VigenteDesde <= semana.Inicio && p.Prazo >= semana.Inicio).MaxBy(p => p.Versao)
+            : null;
+
+    /// <summary>O combinado que vale no mês, do mês em que a meta começou ao do prazo. Nulo se a meta é semanal ou não corria nele.</summary>
+    public Plano? PlanoDoMes(DateOnly fechamento) =>
+        Situacao == SituacaoDaMeta.Ativa && Tipo?.Acompanhamento is Acompanhamento.Dinheiro or Acompanhamento.Medicao
+            ? _planos.Where(p => Mes(p.VigenteDesde) <= Mes(fechamento) && Mes(p.Prazo) >= Mes(fechamento)).MaxBy(p => p.Versao)
+            : null;
+
     /// <summary>Tira do Radar com o primeiro plano. O limite de ativas é conferido antes, por quem conhece as outras metas.</summary>
     public void Ativar(DadosDaMeta dados, Ciclo ciclo, DateOnly hoje)
     {
@@ -97,6 +112,8 @@ public sealed class Meta : Entidade
         Metas.Subcategoria.Curso => [new(Medida.Aulas, 0, dados.Total!.Value)],
         _ => [],
     };
+
+    private static DateOnly Mes(DateOnly data) => new(data.Year, data.Month, 1);
 
     private static string? Limpar(string? texto, int tamanho)
     {

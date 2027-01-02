@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -55,6 +56,16 @@ public sealed class ApiFixture : IAsyncLifetime
         await Fabrica.DisposeAsync();
         await _postgres.DisposeAsync();
     }
+
+    /// <summary>
+    /// A mesma Api e o mesmo banco com um relógio só do teste, que pode andar semanas. O token é validado pelo relógio do
+    /// sistema, então aqui a validade dele não conta.
+    /// </summary>
+    public WebApplicationFactory<Program> ComRelogio(TimeProvider relogio) => Fabrica.WithWebHostBuilder(host => host.ConfigureTestServices(services =>
+    {
+        services.AddSingleton(relogio);
+        services.PostConfigureAll<JwtBearerOptions>(options => options.TokenValidationParameters.ValidateLifetime = false);
+    }));
 
     public HttpClient NovoCliente() => Fabrica.CreateClient();
 }

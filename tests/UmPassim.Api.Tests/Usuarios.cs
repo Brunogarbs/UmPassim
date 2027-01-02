@@ -26,12 +26,12 @@ public static partial class Usuarios
     public static async Task<HttpResponseMessage> RegistrarAsync(HttpClient http, string nome, string email, string senha = SenhaPadrao, string? fuso = null) =>
         await http.PostAsJsonAsync("/auth/register", new { nome, email, senha, fuso });
 
-    public static async Task<UsuarioDeTeste> CriarAsync(ApiFixture api, string? nome = null)
+    public static async Task<UsuarioDeTeste> CriarAsync(ApiFixture api, string? nome = null, HttpClient? cliente = null)
     {
         var sufixo = Guid.NewGuid().ToString("N")[..10];
         nome ??= "Pessoa " + sufixo;
         var email = $"u{sufixo}@exemplo.com";
-        var http = api.NovoCliente();
+        var http = cliente ?? api.NovoCliente();
 
         var registro = await RegistrarAsync(http, nome, email);
         Assert.Equal(HttpStatusCode.Created, registro.StatusCode);

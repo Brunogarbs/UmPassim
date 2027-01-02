@@ -16,7 +16,7 @@ partial class UmPassimDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101022006_Metas";
+    public override string LastMigrationId => "20270102011850_Semana";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -131,6 +131,41 @@ partial class UmPassimDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("usuario_tokens");
             });
 
+        modelBuilder.Entity("UmPassim.Domain.CheckIns.CheckIn", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.PrimitiveCollection<string[]>("Motivos")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("motivos");
+
+                b.Property<string>("ProximaSemana")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("proxima_semana");
+
+                b.Property<DateOnly>("Semana")
+                    .HasColumnType("date")
+                    .HasColumnName("semana");
+
+                b.Property<Guid>("UsuarioId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("usuario_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_check_ins");
+
+                b.HasIndex("UsuarioId", "Semana")
+                    .IsUnique()
+                    .HasDatabaseName("ix_check_ins_usuario_id_semana");
+
+                b.ToTable("check_ins");
+            });
+
         modelBuilder.Entity("UmPassim.Domain.Ciclos.Ciclo", b =>
             {
                 b.Property<Guid>("Id")
@@ -199,6 +234,35 @@ partial class UmPassimDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_indicadores_meta_id_medida");
 
                 b.ToTable("indicadores");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Metas.Medicao", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateOnly>("Data")
+                    .HasColumnType("date")
+                    .HasColumnName("data");
+
+                b.Property<Guid>("IndicadorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("indicador_id");
+
+                b.Property<decimal>("Valor")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)")
+                    .HasColumnName("valor");
+
+                b.HasKey("Id")
+                    .HasName("pk_medicoes");
+
+                b.HasIndex("IndicadorId", "Data")
+                    .IsUnique()
+                    .HasDatabaseName("ix_medicoes_indicador_id_data");
+
+                b.ToTable("medicoes");
             });
 
         modelBuilder.Entity("UmPassim.Domain.Metas.Meta", b =>
@@ -343,6 +407,42 @@ partial class UmPassimDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("planos");
             });
 
+        modelBuilder.Entity("UmPassim.Domain.Registros.Registro", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateOnly>("Data")
+                    .HasColumnType("date")
+                    .HasColumnName("data");
+
+                b.Property<Guid>("MetaId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("meta_id");
+
+                b.Property<decimal>("Quantidade")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)")
+                    .HasColumnName("quantidade");
+
+                b.Property<Guid>("UsuarioId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("usuario_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_registros");
+
+                b.HasIndex("MetaId", "Data")
+                    .IsUnique()
+                    .HasDatabaseName("ix_registros_meta_id_data");
+
+                b.HasIndex("UsuarioId", "Data")
+                    .HasDatabaseName("ix_registros_usuario_id_data");
+
+                b.ToTable("registros");
+            });
+
         modelBuilder.Entity("UmPassim.Infra.Identidade.Usuario", b =>
             {
                 b.Property<Guid>("Id")
@@ -473,6 +573,16 @@ partial class UmPassimDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_usuario_tokens_usuarios_user_id");
             });
 
+        modelBuilder.Entity("UmPassim.Domain.CheckIns.CheckIn", b =>
+            {
+                b.HasOne("UmPassim.Infra.Identidade.Usuario", null)
+                    .WithMany()
+                    .HasForeignKey("UsuarioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_check_ins_usuarios_usuario_id");
+            });
+
         modelBuilder.Entity("UmPassim.Domain.Ciclos.Ciclo", b =>
             {
                 b.HasOne("UmPassim.Infra.Identidade.Usuario", null)
@@ -491,6 +601,16 @@ partial class UmPassimDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_indicadores_metas_meta_id");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Metas.Medicao", b =>
+            {
+                b.HasOne("UmPassim.Domain.Metas.Indicador", null)
+                    .WithMany("Medicoes")
+                    .HasForeignKey("IndicadorId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_medicoes_indicadores_indicador_id");
             });
 
         modelBuilder.Entity("UmPassim.Domain.Metas.Meta", b =>
@@ -518,6 +638,28 @@ partial class UmPassimDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_planos_metas_meta_id");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Registros.Registro", b =>
+            {
+                b.HasOne("UmPassim.Domain.Metas.Meta", null)
+                    .WithMany()
+                    .HasForeignKey("MetaId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_registros_metas_meta_id");
+
+                b.HasOne("UmPassim.Infra.Identidade.Usuario", null)
+                    .WithMany()
+                    .HasForeignKey("UsuarioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_registros_usuarios_usuario_id");
+            });
+
+        modelBuilder.Entity("UmPassim.Domain.Metas.Indicador", b =>
+            {
+                b.Navigation("Medicoes");
             });
 
         modelBuilder.Entity("UmPassim.Domain.Metas.Meta", b =>

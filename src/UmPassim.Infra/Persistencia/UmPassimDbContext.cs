@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using UmPassim.Domain.CheckIns;
 using UmPassim.Domain.Ciclos;
 using UmPassim.Domain.Metas;
+using UmPassim.Domain.Registros;
 using UmPassim.Infra.Identidade;
 
 namespace UmPassim.Infra.Persistencia;
@@ -20,6 +22,10 @@ public sealed class UmPassimDbContext(DbContextOptions<UmPassimDbContext> option
     public DbSet<Ciclo> Ciclos => Set<Ciclo>();
 
     public DbSet<Meta> Metas => Set<Meta>();
+
+    public DbSet<Registro> Registros => Set<Registro>();
+
+    public DbSet<CheckIn> CheckIns => Set<CheckIn>();
 
     /// <summary>Configuração única do provider, usada pela DI e pela factory de design-time.</summary>
     public static void Configurar(DbContextOptionsBuilder options, string connectionString) =>
