@@ -109,7 +109,7 @@ export function FluxoDaMeta({ meta, pergunta: pedida, ciclo, editando = false, t
       <div key={`${meta.id}-${pergunta}`} ref={quadro} tabIndex={-1} className="pergunta flex flex-col gap-6 outline-none" style={{ "--de": de } as CSSProperties}>
         <div className="flex flex-col gap-1">
           <p className="text-[1.1875rem] leading-snug font-semibold break-words text-salvia">{meta.titulo}</p>
-          {indice === 0 && <TrocarArea meta={meta} aoMudar={mudar} />}
+          {indice === 0 && !meta.tipoFixo && <TrocarArea meta={meta} aoMudar={mudar} />}
         </div>
         <RespostaDaMeta
           meta={meta}

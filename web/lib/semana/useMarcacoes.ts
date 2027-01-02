@@ -35,6 +35,8 @@ export function useMarcacoes(rota: string) {
       if (!fila.current.has(chave)) setMarcas((atuais) => Object.fromEntries(Object.entries(atuais).filter(([c]) => c !== chave)));
     }
     enviando.current = false;
+    // Corrigir uma semana já fechada mexe no ritmo e na sequência.
+    void mutate("pace");
   }
 
   function marcar(metaId: string, dia: string, quantidade: number) {

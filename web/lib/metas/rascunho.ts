@@ -1,5 +1,5 @@
 import { lerNumero } from "@/lib/formato";
-import type { Area, Medida, ObjetivoNoEsporte, Subcategoria } from "@/lib/tipos";
+import type { Area, Medida, Meta, ObjetivoNoEsporte, Subcategoria } from "@/lib/tipos";
 import { novoId } from "@/lib/uuid";
 import { TIPOS } from "./catalogo";
 
@@ -22,6 +22,8 @@ export interface MetaEmMontagem {
   percentual: 60 | 70;
   medidas: Partial<Record<Medida, { hoje: string; desejado: string }>>;
   total: string;
+  /** A meta já correu antes: o tipo dela não muda, para o histórico continuar valendo. */
+  tipoFixo?: boolean;
 }
 
 export interface MetaDoRadar {
@@ -61,6 +63,25 @@ export function novaMeta(area: Area, titulo: string, prazo: string, id = novoId(
   return { id, area, titulo, porque: "", sub: null, prazo, ...RESPOSTAS_DO_TIPO };
 }
 
+/** Uma meta que volta do Radar depois de já ter corrido: começa com as respostas que tinha. */
+export function metaQueVolta(meta: Meta, prazo: string): MetaEmMontagem {
+  const total = meta.indicadores.find((i) => i.medida === "Livros" || i.medida === "Aulas")?.valorDesejado;
+  return {
+    ...novaMeta(meta.area, meta.titulo, prazo, meta.id),
+    porque: meta.porque ?? "",
+    ...(meta.plano && {
+      tipoFixo: true,
+      sub: meta.subcategoria,
+      chegada: meta.ondeQuerChegar ?? "",
+      esporte: meta.esporte ?? "",
+      objetivo: meta.objetivoNoEsporte ?? "Praticar",
+      normal: meta.plano.ritmoNormal ?? 3,
+      minimo: meta.plano.ritmoMinimo ?? 1,
+      total: total ? String(total) : "",
+    }),
+  };
+}
+
 /** Outro tipo tem outras perguntas: as respostas antigas não servem. */
 export function trocarTipo(meta: MetaEmMontagem, sub: Subcategoria): MetaEmMontagem {
   if (meta.sub === sub) return meta;
@@ -72,10 +93,10 @@ export function trocarArea(meta: MetaEmMontagem, area: Area): MetaEmMontagem {
 }
 
 /** As perguntas de uma meta, na ordem da tela aprovada. */
-export function perguntasDe({ area, sub }: MetaEmMontagem): Pergunta[] {
+export function perguntasDe({ area, sub, tipoFixo }: MetaEmMontagem): Pergunta[] {
   const temTipos = Object.values(TIPOS).some((t) => t.area === area);
   if (temTipos && !sub) return ["tipo"];
-  return [...(temTipos ? (["tipo"] as const) : []), ...doTipo(sub), "porque"];
+  return [...(temTipos && !tipoFixo ? (["tipo"] as const) : []), ...doTipo(sub), "porque"];
 }
 
 function doTipo(sub: Subcategoria | null): Pergunta[] {

@@ -39,7 +39,12 @@ export interface Ciclo {
   iniciado: boolean;
 }
 
+export type TipoDeSaida = "ChegarMaisTarde" | "DiminuirValor" | "ManterValorEData" | "SemanaMaisLeve" | "ManterPlano" | "GuardarNoRadar";
+
 export interface Plano {
+  versao: number;
+  /** A saída escolhida ao replanejar. */
+  motivo: TipoDeSaida | null;
   vigenteDesde: string;
   prazo: string;
   unidade: Unidade | null;
@@ -63,7 +68,12 @@ export interface Meta {
   objetivoNoEsporte: ObjetivoNoEsporte | null;
   situacao: "Radar" | "Ativa" | "Pausada" | "Concluida" | "Abandonada";
   faltaDizerAondeChegar: boolean;
+  /** O mais novo, que pode ainda não ter começado. No Radar, o último que a meta teve. */
   plano: Plano | null;
+  /** Quando a meta correu pela primeira vez. */
+  comecouEm: string | null;
+  /** Do mais novo para o mais antigo. */
+  planosAnteriores: Plano[];
   indicadores: { medida: Medida; unidade: string; valorInicial: number; valorDesejado: number }[];
 }
 
@@ -193,4 +203,65 @@ export interface CheckIn {
   proximaSemana: { metas: Pick<MetaDaSemana, "titulo" | "unidade" | "normal" | "minimo">[]; minutosNormal: number; minutosMinimo: number } | null;
   /** Nulo até o check-in ser feito. */
   fechamento: { motivos: Motivo[]; proximaSemana: PlanoEscolhido } | null;
+}
+
+export type SituacaoDoRitmo = "Comecando" | "NoRitmo" | "Atencao" | "Rever";
+
+export interface MetaNoRitmo {
+  id: string;
+  titulo: string;
+  unidade: Unidade | null;
+  divida: boolean;
+  /** Nula em peso e medidas, que mostram só a distância. */
+  situacao: SituacaoDoRitmo | null;
+  /** Realizado ÷ esperado. Nulo antes do primeiro período fechado. */
+  indice: number | null;
+  realizado: number;
+  esperado: number;
+  periodos: number;
+  /** Quando o plano vigente começa: pode ser no futuro, logo depois de replanejar. */
+  inicio: string;
+  prazo: string;
+  prazoVencido: boolean;
+  alcancada: boolean;
+  pedeRevisao: boolean;
+  mesSemValor: string | null;
+  medidas: { medida: Medida; unidade: string; valorInicial: number; valorDesejado: number; atual: number; distancia: number }[];
+}
+
+export interface Ritmo {
+  hoje: string;
+  sequencia: number;
+  /** As últimas semanas fechadas, da mais antiga para a mais nova. */
+  pulos: TipoDePulo[];
+  metas: MetaNoRitmo[];
+}
+
+export interface Saida {
+  tipo: TipoDeSaida;
+  normal: number | null;
+  minimo: number | null;
+  valorDesejado: number | null;
+  porMes: number | null;
+  acimaDoQueCabe: number | null;
+  meses: number | null;
+  prazo: string | null;
+}
+
+/** As saídas para quanto cabe por mês ou por semana. */
+export interface Proposta {
+  versao: number;
+  /** Quando o plano novo começa. */
+  inicio: string;
+  unidade: Unidade | null;
+  divida: boolean;
+  periodos: number;
+  realizado: number;
+  media: number;
+  combinado: number;
+  guardado: number | null;
+  /** No dinheiro, o que falta guardar ou o saldo da dívida. */
+  falta: number | null;
+  cabe: number;
+  saidas: Saida[];
 }

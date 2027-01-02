@@ -6,6 +6,7 @@ import { LinkBotao, LinkDeTexto } from "@/components/Botao";
 import { Carregando } from "@/components/Carregando";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { Pulo } from "@/components/Marca";
+import { ResumoDoRitmo } from "@/components/ritmo/ResumoDoRitmo";
 import { Calendario } from "@/components/semana/Calendario";
 import { Titulo } from "@/components/Titulo";
 import { useApi } from "@/lib/api";
@@ -52,13 +53,14 @@ function Conteudo({ eu, situacao }: { eu: Usuario; situacao: Metas }) {
       </div>
     );
 
-  const primeiroDia = ativas.filter((m) => m.plano!.unidade).map((m) => m.plano!.vigenteDesde).sort()[0];
+  const primeiroDia = situacao.metas.filter((m) => m.plano?.unidade).map((m) => m.comecouEm!).sort()[0];
   const aindaVai = primeiroDia > situacao.hoje;
   return (
     <div className="flex flex-col gap-8">
       <Titulo titulo={oi}>{aindaVai ? `Sua primeira semana começa segunda, ${diaEMes(primeiroDia)}. Nesse dia, o calendário abre para você marcar.` : primeiroDia ? "O que você fez hoje?" : `Suas metas de ${situacao.ciclo.titulo}.`}</Titulo>
       {primeiroDia && <Calendario hoje={situacao.hoje} primeiroDia={primeiroDia} />}
       <DoMes hoje={situacao.hoje} sozinho={!primeiroDia} />
+      {ativas.length > 0 && !aindaVai && <ResumoDoRitmo />}
       {ativas.length > 0 && (
         <section>
           <h2 className="text-[1.3125rem] font-bold">Suas metas</h2>
