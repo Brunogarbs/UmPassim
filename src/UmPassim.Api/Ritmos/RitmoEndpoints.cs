@@ -21,12 +21,13 @@ public static class RitmoEndpoints
     public sealed record MedidaNoRitmoResponse(Medida Medida, string Unidade, decimal ValorInicial, decimal ValorDesejado, decimal Atual, decimal Distancia);
 
     /// <param name="Situacao">Nula nas metas de medição, que não têm índice.</param>
+    /// <param name="Indice">Realizado ÷ esperado. Nulo antes do primeiro período fechado.</param>
     /// <param name="Periodos">Semanas fechadas ou meses informados do plano vigente.</param>
     /// <param name="Inicio">Quando o plano vigente começa. Pode ser no futuro, logo depois de replanejar.</param>
     /// <param name="PedeRevisao">A tela convida a rever o plano.</param>
     /// <param name="MesSemValor">O mês mais antigo que fechou sem a pessoa dizer quanto foi.</param>
     public sealed record MetaNoRitmoResponse(
-        Guid Id, string Titulo, Unidade? Unidade, bool Divida, SituacaoDoRitmo? Situacao, decimal Realizado, decimal Esperado, int Periodos,
+        Guid Id, string Titulo, Unidade? Unidade, bool Divida, SituacaoDoRitmo? Situacao, decimal? Indice, decimal Realizado, decimal Esperado, int Periodos,
         DateOnly Inicio, DateOnly Prazo, bool PrazoVencido, bool Alcancada, bool PedeRevisao, DateOnly? MesSemValor, IReadOnlyList<MedidaNoRitmoResponse> Medidas);
 
     /// <param name="Sequencia">Semanas fechadas seguidas com pulo alto ou baixo.</param>
@@ -62,7 +63,7 @@ public static class RitmoEndpoints
         var ritmo = De(meta, registros, fechadas, hoje);
         return new(
             meta.Id, meta.Titulo, meta.Tipo!.Unidade, meta.Subcategoria == Subcategoria.QuitarDivida,
-            ritmo?.Ritmo.Situacao, ritmo?.Realizado ?? 0, ritmo?.Esperado ?? 0, ritmo?.Periodos ?? 0,
+            ritmo?.Ritmo.Situacao, ritmo?.Ritmo.Indice, ritmo?.Realizado ?? 0, ritmo?.Esperado ?? 0, ritmo?.Periodos ?? 0,
             plano.VigenteDesde, plano.Prazo, plano.Prazo < hoje, ritmo?.Alcancada ?? false, ritmo?.PedeRevisao ?? false,
             ritmo?.MesesSemValor is [var mes, ..] ? mes : null,
             meta.Tipo.Acompanhamento == Acompanhamento.Medicao
