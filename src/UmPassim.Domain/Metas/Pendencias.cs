@@ -76,9 +76,9 @@ public static class Pendencias
 
         foreach (var medida in medidas)
         {
-            if (medida.Hoje is not (> 0 and <= 1000))
+            if (!Medidas.Aceita(medida.Hoje))
                 pendencias.Add(new($"medidas.{medida.Medida}.hoje", "Preencha quanto é hoje."));
-            if (medida.Desejado is not (> 0 and <= 1000))
+            if (!Medidas.Aceita(medida.Desejado))
                 pendencias.Add(new($"medidas.{medida.Medida}.desejado", "Preencha aonde quer chegar."));
         }
     }

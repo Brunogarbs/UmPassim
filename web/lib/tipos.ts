@@ -111,3 +111,86 @@ export interface Previas {
   minutosNormal: number;
   minutosMinimo: number;
 }
+
+/** O pulo da semana: alto na cheia, baixo na mínima, nenhum na parada. */
+export type TipoDePulo = "Nenhum" | "Baixo" | "Alto";
+export type PlanoEscolhido = "Normal" | "Minima";
+export type Motivo = "FaltouTempo" | "Cansaco" | "Imprevisto" | "Viagem" | "Esqueci" | "PerdiAVontade";
+
+export interface MetaDaSemana {
+  id: string;
+  titulo: string;
+  unidade: Unidade;
+  /** Com 1, o dia é só feito ou não feito. */
+  maximoPorDia: number;
+  feito: number;
+  normal: number;
+  minimo: number;
+}
+
+export interface Semana {
+  inicio: string;
+  fim: string;
+  /** Nulo antes de a semana começar ou sem meta semanal nela. */
+  pulo: TipoDePulo | null;
+  plano: PlanoEscolhido;
+  metas: MetaDaSemana[];
+}
+
+export interface Registro {
+  metaId: string;
+  data: string;
+  quantidade: number;
+}
+
+export interface Calendario {
+  hoje: string;
+  semanas: Semana[];
+  registros: Registro[];
+  /** Da mais antiga para a mais nova. `mes` é o dia do fechamento, quando o mês fecha junto. */
+  paraFechar: { inicio: string; mes: string | null; feito: boolean }[];
+  mesesSemValor: { metaId: string; titulo: string; fechamento: string }[];
+}
+
+export interface ContaDoMes {
+  falta: number;
+  mesesRestantes: number;
+  parcela: number | null;
+  aMaisQueOPlano: number;
+}
+
+export interface DinheiroNoCheckIn {
+  id: string;
+  titulo: string;
+  divida: boolean;
+  normal: number;
+  apertado: number;
+  valor: number | null;
+  conta: ContaDoMes | null;
+}
+
+export interface MedidaNoCheckIn {
+  metaId: string;
+  titulo: string;
+  medida: Medida;
+  unidade: string;
+  valorInicial: number;
+  valorDesejado: number;
+  valor: number | null;
+  diferenca: number | null;
+  ritmoRapido: boolean;
+}
+
+export interface CheckIn {
+  inicio: string;
+  fim: string;
+  mes: string | null;
+  pulo: TipoDePulo | null;
+  pulosDoMes: TipoDePulo[];
+  metas: (Omit<MetaDaSemana, "maximoPorDia"> & { porque: string | null; abaixoDoMinimo: boolean; noMes: { feito: number; normal: number } | null })[];
+  dinheiro: DinheiroNoCheckIn[];
+  medidas: MedidaNoCheckIn[];
+  proximaSemana: { metas: Pick<MetaDaSemana, "titulo" | "unidade" | "normal" | "minimo">[]; minutosNormal: number; minutosMinimo: number } | null;
+  /** Nulo até o check-in ser feito. */
+  fechamento: { motivos: Motivo[]; proximaSemana: PlanoEscolhido } | null;
+}

@@ -106,8 +106,12 @@ public static class CalculoDaPrevia
             medida.Medida,
             diferenca,
             Math.Round(Math.Abs(diferenca) / meses, 1, MidpointRounding.AwayFromZero),
-            medida.Medida == Medida.Peso && Math.Abs(diferenca) / semanas > MaiorMudancaDePesoPorSemana);
+            EhRitmoRapido(medida.Medida, diferenca, semanas));
     }
+
+    /// <summary>Peso mudando mais de 0,9 kg por semana pede cuidado.</summary>
+    public static bool EhRitmoRapido(Medida medida, decimal diferenca, int semanas) =>
+        medida == Medida.Peso && semanas > 0 && Math.Abs(diferenca) / semanas > MaiorMudancaDePesoPorSemana;
 
     private static int TetoDaDivisao(int total, int por) => (total + por - 1) / por;
 }

@@ -99,24 +99,38 @@ export function Combinado({ nome, altura, children, controles }: { nome: string;
   );
 }
 
-export function MaisOuMenos({ valor, minimo, maximo, rotulo, aoMudar }: { valor: number; minimo: number; maximo: number; rotulo: string; aoMudar: (valor: number) => void }) {
+interface PropsDeMaisOuMenos {
+  valor: number;
+  minimo: number;
+  maximo: number;
+  rotulo: string;
+  /** O que fica entre os dois botões. */
+  meio?: ReactNode;
+  aoMudar: (valor: number) => void;
+}
+
+export function MaisOuMenos({ valor, minimo, maximo, rotulo, meio, aoMudar }: PropsDeMaisOuMenos) {
   return (
-    <div className="flex gap-2">
+    <div className={cn("flex items-center", !meio && "gap-2")}>
       <BotaoRedondo rotulo={`Diminuir ${rotulo}`} desligado={valor <= minimo} onClick={() => aoMudar(valor - 1)} d="M4 10H16" />
+      {meio}
       <BotaoRedondo rotulo={`Aumentar ${rotulo}`} desligado={valor >= maximo} onClick={() => aoMudar(valor + 1)} d="M4 10H16M10 4V16" />
     </div>
   );
 }
 
 // aria-disabled em vez de disabled: no limite, o foco do teclado não se perde.
-function BotaoRedondo({ rotulo, desligado, onClick, d }: { rotulo: string; desligado: boolean; onClick: () => void; d: string }) {
+export function BotaoRedondo({ rotulo, desligado = false, onClick, d, className }: { rotulo: string; desligado?: boolean; onClick: () => void; d: string; className?: string }) {
   return (
     <button
       type="button"
       aria-label={rotulo}
       aria-disabled={desligado || undefined}
       onClick={desligado ? undefined : onClick}
-      className="flex size-13 items-center justify-center rounded-full border-2 border-input transition-[scale,background-color] duration-100 hover:bg-white/10 active:scale-90 aria-disabled:opacity-40 motion-reduce:transition-none"
+      className={cn(
+        "flex size-13 items-center justify-center rounded-full border-2 border-input transition-[scale,background-color] duration-100 hover:bg-white/10 active:scale-90 aria-disabled:opacity-40 motion-reduce:transition-none",
+        className,
+      )}
     >
       <Traco d={d} />
     </button>

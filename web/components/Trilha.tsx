@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { TipoDePulo } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 const CHAO = 86;
@@ -60,8 +61,23 @@ const FOLHINHAS = [
   [-50, -82, -200, "#cfe2d3"],
 ] as const;
 
+/** Um pulo por semana: alto na cheia, baixo na mínima e rente ao chão na parada. */
+export function pulosDasSemanas(semanas: TipoDePulo[]): PuloDaTrilha[] {
+  const largura = (FIM - INICIO) / semanas.length;
+  return semanas.map((pulo, i) => ({ ate: INICIO + largura * (i + 1), altura: { Alto: 70, Baixo: 32, Nenhum: 0 }[pulo] }));
+}
+
+interface Props {
+  posicao: number;
+  pulos?: PuloDaTrilha[];
+  rotulo: string;
+  /** Solta as folhas quando a bolinha chega ao fim. */
+  festa?: boolean;
+  className?: string;
+}
+
 /** A bolinha da marca avança pela trilha. `posicao` é quantos pulos já foram dados; as frações ficam no meio do pulo. */
-export function Trilha({ posicao, pulos = CADASTRO, rotulo, className }: { posicao: number; pulos?: PuloDaTrilha[]; rotulo: string; className?: string }) {
+export function Trilha({ posicao, pulos = CADASTRO, rotulo, festa = true, className }: Props) {
   const feito = useRef<SVGPathElement>(null);
   const bolinha = useRef<SVGCircleElement>(null);
   const onde = useRef(0);
@@ -103,7 +119,7 @@ export function Trilha({ posicao, pulos = CADASTRO, rotulo, className }: { posic
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [completo, posicao]);
 
-  const fim = posicao >= pulos.length;
+  const fim = festa && posicao >= pulos.length;
   const topo = CHAO - Math.max(...pulos.map((p) => p.altura)) - 16;
   const grossura = pulos.length > 3 ? 5 : 7;
   return (

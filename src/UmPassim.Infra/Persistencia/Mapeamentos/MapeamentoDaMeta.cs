@@ -6,7 +6,8 @@ using UmPassim.Infra.Identidade;
 
 namespace UmPassim.Infra.Persistencia.Mapeamentos;
 
-internal sealed class MapeamentoDaMeta : IEntityTypeConfiguration<Meta>, IEntityTypeConfiguration<Plano>, IEntityTypeConfiguration<Indicador>
+internal sealed class MapeamentoDaMeta : IEntityTypeConfiguration<Meta>, IEntityTypeConfiguration<Plano>, IEntityTypeConfiguration<Indicador>,
+    IEntityTypeConfiguration<Medicao>
 {
     private const int TamanhoDosEnums = 30;
 
@@ -24,6 +25,7 @@ internal sealed class MapeamentoDaMeta : IEntityTypeConfiguration<Meta>, IEntity
         meta.Property(m => m.OndeQuerChegar).HasMaxLength(Meta.TamanhoDaChegada);
         meta.Property(m => m.Esporte).HasMaxLength(Meta.TamanhoDoEsporte);
         meta.Ignore(m => m.PlanoVigente);
+        meta.Ignore(m => m.Tipo);
 
         // Direto com a pessoa, além do ciclo, para toda consulta filtrar pelo dono sem junção.
         meta.HasOne<Usuario>().WithMany().HasForeignKey(m => m.UsuarioId).OnDelete(DeleteBehavior.Cascade);
@@ -47,5 +49,13 @@ internal sealed class MapeamentoDaMeta : IEntityTypeConfiguration<Meta>, IEntity
         indicador.Property(i => i.Id).ValueGeneratedNever();
         indicador.Property(i => i.Medida).HasConversion<string>().HasMaxLength(TamanhoDosEnums);
         indicador.HasIndex("MetaId", nameof(Indicador.Medida)).IsUnique();
+        indicador.HasMany(i => i.Medicoes).WithOne().HasForeignKey("IndicadorId").IsRequired().OnDelete(DeleteBehavior.Cascade);
+    }
+
+    public void Configure(EntityTypeBuilder<Medicao> medicao)
+    {
+        medicao.ToTable("medicoes");
+        medicao.Property(m => m.Id).ValueGeneratedNever();
+        medicao.HasIndex("IndicadorId", nameof(Medicao.Data)).IsUnique();
     }
 }

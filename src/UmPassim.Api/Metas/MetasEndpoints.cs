@@ -195,7 +195,7 @@ public static class MetasEndpoints
     }
 
     /// <summary>Toda consulta de metas parte daqui: só as da pessoa, com plano e indicadores.</summary>
-    private static IQueryable<Meta> Completas(UmPassimDbContext banco, Guid usuarioId) =>
+    internal static IQueryable<Meta> Completas(UmPassimDbContext banco, Guid usuarioId) =>
         banco.Metas.Include(m => m.Planos).Include(m => m.Indicadores).AsSplitQuery().Where(m => m.UsuarioId == usuarioId);
 
     private static Task<int> ContarAsync(UmPassimDbContext banco, Guid usuarioId, SituacaoDaMeta situacao, CancellationToken ct) =>

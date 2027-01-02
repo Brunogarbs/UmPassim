@@ -48,6 +48,14 @@ public sealed record TipoDeMeta(Acompanhamento Acompanhamento, Unidade? Unidade 
         return subcategoria is { } sub ? PorSubcategoria[sub].Tipo : Vez;
     }
 
-    /// <summary>Leitura é por dia, então não passa de 7.</summary>
-    public int MaximoPorSemana => Unidade == Metas.Unidade.Dia ? 7 : 40;
+    /// <summary>Treino e leitura são sim ou não no dia; o resto aceita quantidade.</summary>
+    public int MaximoPorDia => Unidade switch
+    {
+        Metas.Unidade.Treino or Metas.Unidade.Dia => 1,
+        Metas.Unidade.Hora => 24,
+        _ => 40,
+    };
+
+    /// <summary>O que é sim ou não no dia não passa de 7.</summary>
+    public int MaximoPorSemana => MaximoPorDia == 1 ? 7 : 40;
 }

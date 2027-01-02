@@ -74,7 +74,7 @@ export const unidadeDe = (sub: Subcategoria | null): Unidade => (sub && TIPOS[su
 export const chegadasDe = (sub: Subcategoria | null) => (sub ? (TIPOS[sub].chegadas ?? []) : CHEGADAS_LIVRES);
 
 /** Até onde vai o botão de mais. Quem recusa de verdade é a Api. */
-export const maximoPorSemana = (sub: Subcategoria | null) => (sub === "Leitura" ? 7 : 40);
+export const maximoPorSemana = (sub: Subcategoria | null) => (sub && ["Treino", "Dia"].includes(TIPOS[sub].unidade ?? "") ? 7 : 40);
 
 export const MEDIDAS: Record<Medida, string> = {
   Peso: "Peso",

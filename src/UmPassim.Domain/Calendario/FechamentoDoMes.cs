@@ -9,5 +9,7 @@ public static class FechamentoDoMes
         return ultimoDia.AddDays(-(int)ultimoDia.DayOfWeek);
     }
 
+    public static DateOnly De(DateOnly data) => De(data.Year, data.Month);
+
     public static bool EhFechamento(DateOnly data) => data == De(data.Year, data.Month);
 }
