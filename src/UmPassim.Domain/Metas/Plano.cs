@@ -1,4 +1,5 @@
 using UmPassim.Domain.Comum;
+using UmPassim.Domain.Replanejamento;
 
 namespace UmPassim.Domain.Metas;
 
@@ -27,6 +28,28 @@ public sealed class Plano : Entidade
         }
     }
 
+    /// <summary>A versão seguinte: começa igual à anterior, com prazo e motivo próprios.</summary>
+    private Plano(Plano anterior, DateOnly vigenteDesde, DateOnly prazo, TipoDeSaida motivo)
+    {
+        (Versao, VigenteDesde, Prazo, Motivo) = (anterior.Versao + 1, vigenteDesde, prazo, motivo);
+        (RitmoNormal, RitmoMinimo) = (anterior.RitmoNormal, anterior.RitmoMinimo);
+        (ValorDesejado, ValorInicial, Parcela) = (anterior.ValorDesejado, anterior.ValorInicial, anterior.Parcela);
+        (PercentualApertado, JurosAoMes) = (anterior.PercentualApertado, anterior.JurosAoMes);
+    }
+
+    internal Plano Seguinte(SaidaSemanal saida, DateOnly vigenteDesde, DateOnly prazo) =>
+        new(this, vigenteDesde, prazo, saida.Tipo) { RitmoNormal = saida.Ritmo!.Normal, RitmoMinimo = saida.Ritmo.Minimo };
+
+    /// <summary>O valor de partida não muda: o que já foi guardado continua nos registros.</summary>
+    internal Plano Seguinte(SaidaDeDinheiro saida, DateOnly vigenteDesde) =>
+        new(this, vigenteDesde, saida.Prazo, saida.Tipo)
+        {
+            Parcela = saida.PorMes,
+            ValorDesejado = saida.Tipo == TipoDeSaida.DiminuirValor ? saida.ValorDesejado : ValorDesejado,
+        };
+
+    internal void Encerrar(DateOnly em) => EncerradoEm = em;
+
     public int Versao { get; private set; }
 
     public DateOnly VigenteDesde { get; private set; }
@@ -49,5 +72,8 @@ public sealed class Plano : Entidade
     public decimal? JurosAoMes { get; private set; }
 
     /// <summary>Por que o plano mudou. Nulo no primeiro.</summary>
-    public string? Motivo { get; private set; }
+    public TipoDeSaida? Motivo { get; private set; }
+
+    /// <summary>A segunda-feira em que a meta deixou de correr, quando foi guardada no Radar.</summary>
+    public DateOnly? EncerradoEm { get; private set; }
 }

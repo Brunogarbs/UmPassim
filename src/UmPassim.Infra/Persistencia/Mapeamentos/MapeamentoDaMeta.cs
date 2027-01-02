@@ -26,6 +26,7 @@ internal sealed class MapeamentoDaMeta : IEntityTypeConfiguration<Meta>, IEntity
         meta.Property(m => m.Esporte).HasMaxLength(Meta.TamanhoDoEsporte);
         meta.Ignore(m => m.PlanoVigente);
         meta.Ignore(m => m.Tipo);
+        meta.Ignore(m => m.ComecouEm);
 
         // Direto com a pessoa, além do ciclo, para toda consulta filtrar pelo dono sem junção.
         meta.HasOne<Usuario>().WithMany().HasForeignKey(m => m.UsuarioId).OnDelete(DeleteBehavior.Cascade);
@@ -39,7 +40,7 @@ internal sealed class MapeamentoDaMeta : IEntityTypeConfiguration<Meta>, IEntity
         plano.ToTable("planos");
         plano.Property(p => p.Id).ValueGeneratedNever();
         plano.Property(p => p.JurosAoMes).HasPrecision(7, 4);
-        plano.Property(p => p.Motivo).HasMaxLength(200);
+        plano.Property(p => p.Motivo).HasConversion<string>().HasMaxLength(200);
         plano.HasIndex("MetaId", nameof(Plano.Versao)).IsUnique();
     }
 
@@ -48,6 +49,8 @@ internal sealed class MapeamentoDaMeta : IEntityTypeConfiguration<Meta>, IEntity
         indicador.ToTable("indicadores");
         indicador.Property(i => i.Id).ValueGeneratedNever();
         indicador.Property(i => i.Medida).HasConversion<string>().HasMaxLength(TamanhoDosEnums);
+        indicador.Ignore(i => i.Ultima);
+        indicador.Ignore(i => i.Distancia);
         indicador.HasIndex("MetaId", nameof(Indicador.Medida)).IsUnique();
         indicador.HasMany(i => i.Medicoes).WithOne().HasForeignKey("IndicadorId").IsRequired().OnDelete(DeleteBehavior.Cascade);
     }

@@ -3,6 +3,7 @@ using Scalar.AspNetCore;
 using UmPassim.Api.Autenticacao;
 using UmPassim.Api.Comum;
 using UmPassim.Api.Metas;
+using UmPassim.Api.Ritmos;
 using UmPassim.Api.Semanas;
 using UmPassim.Infra;
 using UmPassim.Infra.Persistencia;
@@ -66,6 +67,8 @@ app.MapMetas();
 app.MapCalendario();
 app.MapRegistros();
 app.MapCheckIns();
+app.MapRitmo();
+app.MapReplanejamento();
 
 app.Run();
 

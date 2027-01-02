@@ -1,6 +1,7 @@
 using UmPassim.Domain.Calendario;
 using UmPassim.Domain.Ciclos;
 using UmPassim.Domain.Comum;
+using UmPassim.Domain.Replanejamento;
 
 namespace UmPassim.Domain.Metas;
 
@@ -61,23 +62,45 @@ public sealed class Meta : Entidade
     /// <summary>Nulo no Radar, onde a meta ainda pode não ter subcategoria.</summary>
     public TipoDeMeta? Tipo => _planos.Count == 0 ? null : TipoDeMeta.De(Area, Subcategoria);
 
-    /// <summary>O combinado que valia naquela semana, ou nulo se a meta não é semanal ou não corria nela.</summary>
+    /// <summary>Quando a meta começou a correr pela primeira vez, ou nulo se nunca teve plano.</summary>
+    public DateOnly? ComecouEm => _planos.MinBy(p => p.Versao)?.VigenteDesde;
+
+    /// <summary>
+    /// O combinado que valia naquela semana, ou nulo se a meta não é semanal ou não corria nela.
+    /// Guardada no Radar, a meta conserva as semanas que já correram.
+    /// </summary>
     public Plano? PlanoDaSemana(Semana semana) =>
-        Situacao == SituacaoDaMeta.Ativa && Tipo?.Acompanhamento == Acompanhamento.Semanal
-            ? _planos.Where(p => p.VigenteDesde <= semana.Inicio && p.Prazo >= semana.Inicio).MaxBy(p => p.Versao)
+        Tipo?.Acompanhamento == Acompanhamento.Semanal
+        && _planos.Where(p => p.VigenteDesde <= semana.Inicio).MaxBy(p => p.Versao) is { } plano
+        && plano.Prazo >= semana.Inicio && (plano.EncerradoEm is not { } fim || semana.Inicio < fim)
+            ? plano
             : null;
 
     /// <summary>O combinado que vale no mês, do mês em que a meta começou ao do prazo. Nulo se a meta é semanal ou não corria nele.</summary>
     public Plano? PlanoDoMes(DateOnly fechamento) =>
         Situacao == SituacaoDaMeta.Ativa && Tipo?.Acompanhamento is Acompanhamento.Dinheiro or Acompanhamento.Medicao
-            ? _planos.Where(p => Mes(p.VigenteDesde) <= Mes(fechamento) && Mes(p.Prazo) >= Mes(fechamento)).MaxBy(p => p.Versao)
+        && _planos.Where(p => Mes(p.VigenteDesde) <= Mes(fechamento)).MaxBy(p => p.Versao) is { } plano
+        && Mes(plano.Prazo) >= Mes(fechamento)
+            ? plano
             : null;
 
-    /// <summary>Tira do Radar com o primeiro plano. O limite de ativas é conferido antes, por quem conhece as outras metas.</summary>
+    /// <summary>Os fechamentos da meta mensal que já passaram, do mais antigo para o mais novo.</summary>
+    public IEnumerable<DateOnly> Fechamentos(DateOnly hoje)
+    {
+        if (ComecouEm is not { } inicio)
+            yield break;
+        for (var mes = Mes(inicio); FechamentoDoMes.De(mes) is var fechamento && fechamento <= hoje; mes = mes.AddMonths(1))
+            if (PlanoDoMes(fechamento) is not null)
+                yield return fechamento;
+    }
+
+    /// <summary>Tira do Radar com um plano novo; se a meta já correu antes, o histórico dela continua. O limite de ativas é conferido antes, por quem conhece as outras metas.</summary>
     public void Ativar(DadosDaMeta dados, Ciclo ciclo, DateOnly hoje)
     {
         if (Situacao != SituacaoDaMeta.Radar)
             throw new RegraDeNegocioException("meta_fora_do_radar", "Esta meta já saiu do Radar.");
+        if (_planos.Count > 0 && (dados.Area, dados.Subcategoria) != (Area, Subcategoria))
+            throw new RegraDeNegocioException("tipo_da_meta", "Esta meta já tem histórico, e o tipo dela não muda. Para outro tipo, crie uma meta nova.");
         if (Pendencias.De(dados, hoje, ciclo.Inicio) is [var pendencia, ..])
             throw new RegraDeNegocioException("plano_incompleto", pendencia.Mensagem);
 
@@ -89,10 +112,41 @@ public sealed class Meta : Entidade
             ObjetivoNoEsporte = dados.ObjetivoNoEsporte ?? Metas.ObjetivoNoEsporte.Praticar;
         CorrigirTextos(Titulo, Porque, dados.OndeQuerChegar, dados.Esporte);
 
-        _planos.Add(new(1, InicioDoPlano.De(tipo.Acompanhamento, hoje, ciclo.Inicio), dados, tipo, Prazo.Meses(hoje, ciclo.Inicio, dados.Prazo!.Value)));
-        _indicadores.AddRange(IndicadoresDe(dados));
+        _planos.Add(new((PlanoVigente?.Versao ?? 0) + 1, InicioDoPlano.De(tipo.Acompanhamento, hoje, ciclo.Inicio), dados, tipo, Prazo.Meses(hoje, ciclo.Inicio, dados.Prazo!.Value)));
+        foreach (var novo in IndicadoresDe(dados))
+            if (_indicadores.SingleOrDefault(i => i.Medida == novo.Medida) is { } existente)
+                existente.MudarDesejado(novo.ValorDesejado);
+            else
+                _indicadores.Add(novo);
         Situacao = SituacaoDaMeta.Ativa;
     }
+
+    /// <summary>O plano novo começa na próxima segunda. Guardar no Radar libera a vaga já, e a meta sai do calendário na mesma segunda.</summary>
+    public void Replanejar(SaidaSemanal saida, DateOnly hoje)
+    {
+        var atual = PlanoEmAndamento(Acompanhamento.Semanal);
+        var inicio = InicioDoReplanejamento.DaSemana(atual, hoje);
+        if (saida.Tipo == TipoDeSaida.GuardarNoRadar)
+        {
+            atual.Encerrar(inicio);
+            Situacao = SituacaoDaMeta.Radar;
+            return;
+        }
+        // Com o prazo vencido, a meta ganha até o fim do ano em que recomeça.
+        _planos.Add(atual.Seguinte(saida, inicio, atual.Prazo >= inicio ? atual.Prazo : Prazo.Sugerido(inicio.Year)));
+    }
+
+    /// <summary>O plano novo começa no mês seguinte ao último que fechou.</summary>
+    public void Replanejar(SaidaDeDinheiro saida, DateOnly hoje)
+    {
+        var atual = PlanoEmAndamento(Acompanhamento.Dinheiro);
+        _planos.Add(atual.Seguinte(saida, InicioDoReplanejamento.DoMes(atual, hoje)));
+    }
+
+    internal Plano PlanoEmAndamento(Acompanhamento acompanhamento) =>
+        Situacao == SituacaoDaMeta.Ativa && Tipo!.Acompanhamento == acompanhamento
+            ? PlanoVigente!
+            : throw new RegraDeNegocioException("meta_sem_replanejamento", "Só uma meta semanal ou de dinheiro em andamento pode mudar de plano.");
 
     public void CorrigirTextos(string titulo, string? porque, string? ondeQuerChegar, string? esporte)
     {

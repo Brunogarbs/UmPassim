@@ -10,6 +10,9 @@ namespace UmPassim.Domain.Replanejamento;
 /// </summary>
 public static class ReplanejamentoDeDinheiro
 {
+    /// <summary>O mesmo limite do prazo de uma meta: 30 anos.</summary>
+    private const int MaximoDeMeses = 360;
+
     /// <param name="ultimoFechamento">Data do último mês fechado; o plano novo começa no mês seguinte.</param>
     public static IReadOnlyList<SaidaDeDinheiro> Juntar(
         decimal desejado, decimal guardado, decimal cabe, DateOnly ultimoFechamento, DateOnly prazo)
@@ -24,7 +27,7 @@ public static class ReplanejamentoDeDinheiro
             return [manter];
 
         var saidas = new List<SaidaDeDinheiro>();
-        if (ChegarMaisTarde(desejado, cabe, Math.Ceiling(falta / cabe), ultimoFechamento) is { } maisTarde)
+        if (ChegarMaisTarde(desejado, Math.Ceiling(falta / cabe), ultimoFechamento, meses => CalculoDeParcela.Juntar(desejado, guardado, meses)) is { } maisTarde)
             saidas.Add(maisTarde);
         if (manter is not null)
         {
@@ -51,8 +54,8 @@ public static class ReplanejamentoDeDinheiro
             return [manter];
 
         var saidas = new List<SaidaDeDinheiro>();
-        if (MesesParaQuitar(saldo, Divida.Taxa(jurosAoMes), cabe, MesesNoCalendario(ultimoFechamento)) is { } meses
-            && ChegarMaisTarde(saldo, cabe, meses, ultimoFechamento) is { } maisTarde)
+        if (MesesParaQuitar(saldo, Divida.Taxa(jurosAoMes), cabe) is { } quantos
+            && ChegarMaisTarde(saldo, quantos, ultimoFechamento, meses => CalculoDeParcela.Quitar(saldo, jurosAoMes, meses)) is { } maisTarde)
             saidas.Add(maisTarde);
         if (manter is not null)
             saidas.Add(manter);
@@ -63,19 +66,19 @@ public static class ReplanejamentoDeDinheiro
     private static SaidaDeDinheiro Manter(decimal valor, ParcelaMensal parcela, int meses, DateOnly prazo) =>
         new(TipoDeSaida.ManterValorEData, valor, parcela.Normal, meses, prazo);
 
-    private static SaidaDeDinheiro? ChegarMaisTarde(decimal valor, decimal cabe, decimal meses, DateOnly ultimoFechamento)
+    /// <summary>A parcela é refeita para os meses inteiros: quase sempre um pouco menos do que cabe.</summary>
+    private static SaidaDeDinheiro? ChegarMaisTarde(decimal valor, decimal meses, DateOnly ultimoFechamento, Func<int, ParcelaMensal> parcela)
     {
-        // Um valor mínimo por mês pode levar o prazo para além do que uma data representa.
-        if (meses > MesesNoCalendario(ultimoFechamento))
+        if (meses > MaximoDeMeses)
             return null;
 
         var ultimoMes = new DateOnly(ultimoFechamento.Year, ultimoFechamento.Month, 1).AddMonths((int)meses);
         var prazo = new DateOnly(ultimoMes.Year, ultimoMes.Month, DateTime.DaysInMonth(ultimoMes.Year, ultimoMes.Month));
 
-        return new(TipoDeSaida.ChegarMaisTarde, valor, cabe, (int)meses, prazo);
+        return new(TipoDeSaida.ChegarMaisTarde, valor, parcela((int)meses).Normal, (int)meses, prazo);
     }
 
-    private static decimal? MesesParaQuitar(decimal saldo, decimal taxa, decimal cabe, int limite)
+    private static decimal? MesesParaQuitar(decimal saldo, decimal taxa, decimal cabe)
     {
         if (taxa == 0)
             return Math.Ceiling(saldo / cabe);
@@ -83,13 +86,11 @@ public static class ReplanejamentoDeDinheiro
             return null;
 
         var meses = 0;
-        for (; saldo > 0 && meses <= limite; meses++)
+        for (; saldo > 0 && meses <= MaximoDeMeses; meses++)
             saldo = saldo * (1 + taxa) - cabe;
 
         return meses;
     }
-
-    private static int MesesNoCalendario(DateOnly data) => Prazo.MesesRestantes(data, DateOnly.MaxValue);
 
     private static void Validar(decimal falta, decimal cabe)
     {

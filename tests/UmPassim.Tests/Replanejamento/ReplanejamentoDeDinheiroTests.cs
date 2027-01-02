@@ -23,7 +23,7 @@ public class ReplanejamentoDeDinheiroTests
     [Fact]
     public void Exemplo_com_3334_chega_em_fevereiro_de_2028() =>
         Assert.Equal(
-            new SaidaDeDinheiro(ChegarMaisTarde, 40000, 3334, 11, new(2028, 2, 29)),
+            new SaidaDeDinheiro(ChegarMaisTarde, 40000, 3091, 11, new(2028, 2, 29)),
             ReplanejamentoDeDinheiro.Juntar(40000, 6000, 3334, Marco, Dezembro)[0]);
 
     [Theory]
@@ -39,6 +39,12 @@ public class ReplanejamentoDeDinheiroTests
         Assert.Equal<SaidaDeDinheiro>(
             [new(ChegarMaisTarde, 40000, 2000, 5, new(2028, 5, 31))],
             ReplanejamentoDeDinheiro.Juntar(40000, 30000, 2000, new(2027, 12, 26), Dezembro));
+
+    [Theory]
+    [InlineData(95, true)] // 34.000 ÷ 95 = 358 meses
+    [InlineData(94, false)] // 362 meses
+    public void Chegar_mais_tarde_vai_ate_trinta_anos(int cabe, bool oferece) =>
+        Assert.Equal(oferece, ReplanejamentoDeDinheiro.Juntar(40000, 6000, cabe, Marco, Dezembro).Any(saida => saida.Tipo == ChegarMaisTarde));
 
     [Fact]
     public void Prazo_fora_do_calendario_nao_e_oferecido() =>
