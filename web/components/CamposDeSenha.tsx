@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Visto } from "./Campo";
 import { CampoDeSenha } from "./CampoDeSenha";
 
 /** Senha nova e a repetição. Quem envia só segue se `senhasConferem`, para ninguém se trancar por erro de digitação. */
@@ -22,12 +23,10 @@ const REQUISITOS = [
 
 function Requisito({ texto, cumprido }: { texto: string; cumprido: boolean }) {
   return (
-    <li className={`flex min-h-8 items-center gap-1.5 rounded-full border-2 px-3 text-base font-semibold transition-colors ${cumprido ? "border-salvia bg-salvia text-sombra" : "border-input"}`}>
-      {cumprido && (
-        <svg aria-hidden viewBox="0 0 16 16" className="assentar size-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M2.5 8.5l3.5 3.5 7.5-8" />
-        </svg>
-      )}
+    <li className="flex items-center gap-1.5 text-base font-semibold">
+      <span aria-hidden className={`flex size-5 items-center justify-center rounded-full border-2 transition-colors ${cumprido ? "assentar border-salvia bg-salvia text-sombra" : "border-input"}`}>
+        {cumprido && <Visto className="size-3.5" />}
+      </span>
       {texto}
       <span className="sr-only">{cumprido ? ": ok" : ": falta"}</span>
     </li>
@@ -62,7 +61,7 @@ export function CamposDeSenha({
         onChange={(e) => aoMudar({ ...valor, senha: e.target.value })}
         erro={erro}
       />
-      <ul aria-label="A senha precisa ter" className="-mt-2 flex flex-wrap gap-2">
+      <ul aria-label="A senha precisa ter" className="-mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
         {REQUISITOS.map(({ texto, cumpre }) => (
           <Requisito key={texto} texto={texto} cumprido={cumpre(valor.senha)} />
         ))}
@@ -78,7 +77,7 @@ export function CamposDeSenha({
         erro={diferentes ? "As senhas ainda não estão iguais." : undefined}
       />
       {valor.repetida !== "" && senhasConferem(valor) && (
-        <ul className="-mt-2 flex">
+        <ul className="-mt-3 flex">
           <Requisito texto="senhas iguais" cumprido />
         </ul>
       )}

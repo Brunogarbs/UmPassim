@@ -56,3 +56,6 @@ export const plural = (quantos: number, um: string, varios: string) => `${numero
 export const nomeDaUnidade = (quantos: number, unidade: Unidade) => UNIDADES[unidade][quantos === 1 ? 0 : 1];
 
 export const quantidade = (quantos: number, unidade: Unidade) => plural(quantos, ...UNIDADES[unidade]);
+
+/** Tem jeito de e-mail completo. Só orienta: quem decide é a Api. */
+export const pareceEmail = (texto: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(texto.trim());

@@ -154,7 +154,7 @@ function EditarTextos({ meta, aoFechar, aoSalvar }: { meta: Meta; aoFechar: () =
       <Campo nome="titulo" rotulo="Nome da meta" maxLength={80} value={titulo} onChange={(e) => setTitulo(e.target.value)} erro={erro?.campo("titulo")} />
       {temEsporte && <Campo nome="esporte" rotulo="Esporte" maxLength={40} value={esporte} onChange={(e) => setEsporte(e.target.value)} erro={erro?.campo("esporte")} />}
       {temChegada && <Campo nome="chegada" rotulo="Aonde quer chegar" maxLength={100} value={chegada} onChange={(e) => setChegada(e.target.value)} erro={erro?.campo("ondeQuerChegar")} />}
-      <Campo nome="porque" rotulo="Por que isso importa" maxLength={500} value={porque} onChange={(e) => setPorque(e.target.value)} erro={erro?.campo("porque")} />
+      <Campo longo nome="porque" rotulo="Por que isso importa" maxLength={500} value={porque} onChange={(e) => setPorque(e.target.value)} erro={erro?.campo("porque")} />
       <div className="flex flex-col gap-2.5">
         <Botao type="submit" carregando={carregando}>
           Salvar

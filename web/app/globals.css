@@ -112,9 +112,18 @@
   display: none;
 }
 
-/* O calendário do navegador acompanha o fundo verde. */
-.sobre-mata input[type="date"] {
-  color-scheme: dark;
+/* O papel dos campos: claro dos dois jeitos, com as cores de texto do fundo claro. */
+.papel {
+  --foreground: var(--sombra);
+  --muted-foreground: #56736a;
+  --destaque: var(--mata);
+  background: #ffffff;
+  color: var(--sombra);
+}
+
+/* O calendário do navegador acompanha o papel claro. */
+.papel input[type="date"] {
+  color-scheme: light;
 }
 
 /* O preenchimento automático do navegador pintaria o campo de outra cor. */
@@ -248,7 +257,75 @@ input:-webkit-autofill {
   animation: andar 800ms cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
 }
 
+/* Resposta boa: o círculo pulsa e o visto se desenha. */
+@keyframes confirmar {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+.confirmar {
+  animation: confirmar 360ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.riscar {
+  stroke-dasharray: 1;
+  animation: desenhar 260ms 120ms ease-out backwards;
+}
+
+/* Um ícone vira outro com um leve desfoque, sem piscar. */
+@keyframes trocar {
+  from {
+    filter: blur(4px);
+    opacity: 0.2;
+    transform: scale(0.85);
+  }
+}
+
+.trocar {
+  animation: trocar 220ms ease-out;
+}
+
+.risco {
+  visibility: hidden;
+}
+
+.risco-feito {
+  visibility: visible;
+  stroke-dasharray: 1;
+  animation: desenhar 220ms ease-out;
+}
+
+/* O ícone da aba dá um pulo ao ser escolhido. */
+@keyframes pular {
+  35% {
+    transform: translateY(-7px) scale(0.96, 1.06);
+  }
+  70% {
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+}
+
+.pular {
+  animation: pular 420ms 90ms ease-out;
+}
+
+/* Com o teclado aberto, a barra sai da frente do que se escreve. */
+body:has(input:focus, textarea:focus) .barra {
+  translate: 0 calc(100% + 3rem);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .confirmar,
+  .riscar,
+  .trocar,
+  .risco-feito,
+  .pular,
   .andar,
   .encher,
   .pulo,

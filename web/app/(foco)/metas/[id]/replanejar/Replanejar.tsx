@@ -147,7 +147,7 @@ function Escolha({ meta, aoConcluir }: { meta: Meta; aoConcluir: (escolhida: Esc
             <p aria-hidden className="text-[1.1875rem] font-bold">
               Quanto cabe por mês de agora em diante?
             </p>
-            <div className="flex items-end gap-3">
+            <div className="mt-3 flex items-start gap-3">
               <CampoDeNumero
                 rotulo="Quanto cabe por mês"
                 rotuloEscondido
@@ -158,7 +158,7 @@ function Escolha({ meta, aoConcluir }: { meta: Meta; aoConcluir: (escolhida: Esc
                 onChange={(e) => mudar(mascararInteiro(e.target.value))}
                 erro={vazio && falta ? "Preencha quanto cabe." : undefined}
               />
-              <div className="flex gap-2 pb-2">
+              <div className="flex gap-2 pt-3">
                 <BotaoRedondo rotulo="Cem reais a menos" desligado={cabe <= PASSO} onClick={() => mudar(mascararInteiro(String(cabe - PASSO)))} d="M4 10H16" />
                 <BotaoRedondo rotulo="Cem reais a mais" onClick={() => mudar(mascararInteiro(String(cabe + PASSO)))} d="M4 10H16M10 4V16" />
               </div>

@@ -1,9 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { Campo } from "@/components/Campo";
 import { Titulo } from "@/components/Titulo";
-import { Label } from "@/components/ui/label";
 import { data, mascararDecimal, mascararInteiro, nomeDaUnidade, plural, reais } from "@/lib/formato";
 import { AREAS, chegadasDe, maximoPorSemana, MEDIDAS, MEDIDAS_DO_CORPO, OBJETIVOS, TIPOS, tiposDa, TODAS_AS_AREAS, unidadeDe } from "@/lib/metas/catalogo";
 import { trocarArea, trocarTipo, type MetaEmMontagem, type Pergunta } from "@/lib/metas/rascunho";
@@ -213,7 +212,7 @@ function HojeEDesejado({ meta, mudar, faltaEm }: ComMudar & Pick<Props, "faltaEm
         return (
           <fieldset key={medida} className="min-w-0">
             <legend className={peso ? "sr-only" : "text-[1.1875rem] font-bold"}>{MEDIDAS[medida]}</legend>
-            <div className="grid grid-cols-2 gap-5">
+            <div className="mt-2 grid grid-cols-2 gap-3">
               {campo("hoje", "Hoje")}
               {campo("desejado", "Quero chegar em")}
             </div>
@@ -409,25 +408,10 @@ function Parcela({ meta, mudar, previa, atrasada, faltaEm }: Props & ComMudar) {
 }
 
 function Porque({ meta, mudar, falta }: ComMudar & { falta?: string }) {
-  const id = useId();
   return (
     <>
       <Titulo titulo="Por que isso importa para você?">A gente te lembra disso na semana difícil.</Titulo>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={id} className="sr-only">
-          Por que isso importa
-        </Label>
-        <textarea
-          id={id}
-          rows={3}
-          maxLength={500}
-          placeholder="Porque…"
-          value={meta.porque}
-          onChange={(e) => mudar({ porque: e.target.value })}
-          className="field-sizing-content min-h-24 w-full resize-none border-b-[3px] border-input bg-transparent py-2 text-[1.3125rem] font-semibold caret-pessego outline-none placeholder:font-normal placeholder:text-muted-foreground focus:border-pessego"
-        />
-        {falta && <Falta>{falta}</Falta>}
-      </div>
+      <Campo longo nome="porque" rotulo="Por que isso importa" rotuloEscondido maxLength={500} placeholder="Porque…" value={meta.porque} onChange={(e) => mudar({ porque: e.target.value })} erro={falta} />
     </>
   );
 }

@@ -13,6 +13,7 @@ import { Trilha } from "@/components/Trilha";
 import { api } from "@/lib/api";
 import { caixaDeEmail } from "@/lib/caixaDeEmail";
 import { ErroDaApi } from "@/lib/erros";
+import { pareceEmail } from "@/lib/formato";
 import { useEnvio } from "@/lib/useEnvio";
 import { ReenviarConfirmacao } from "./ReenviarConfirmacao";
 
@@ -77,7 +78,7 @@ export function FormularioDeCadastro() {
       else setFalta("Escreva seu nome ou apelido.");
     } else if (passo === EMAIL) {
       const campo = e.currentTarget.elements.namedItem("email") as HTMLInputElement;
-      if (email && campo.validity.valid) irPara(SENHA);
+      if (pareceEmail(email) && campo.validity.valid) irPara(SENHA);
       else setFalta("Confira o e-mail. Ele tem este jeito: ana@exemplo.com");
     } else void criar();
   }
@@ -106,6 +107,8 @@ export function FormularioDeCadastro() {
                   maxLength={100}
                   value={nome}
                   onChange={(e) => (setNome(e.target.value), setFalta(undefined), limparErro())}
+                  enterKeyHint="next"
+                  certo={nome.trim().length > 1}
                   erro={falta ?? erro?.campo("nome")}
                 />
               </>
@@ -124,6 +127,8 @@ export function FormularioDeCadastro() {
                   required
                   value={email}
                   onChange={(e) => (setEmail(e.target.value), setFalta(undefined), limparErro())}
+                  enterKeyHint="next"
+                  certo={pareceEmail(email)}
                   erro={erroDoEmail}
                 />
                 {erro?.campo("email") && <LinkDeTexto href="/entrar" className="-my-3 self-start">Já é meu, quero entrar</LinkDeTexto>}
