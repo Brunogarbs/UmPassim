@@ -38,7 +38,7 @@ export function MesAMes({ meta }: { meta: Meta }) {
                   aoFechar={() => setAberto(undefined)}
                   aoSalvar={async () => {
                     await mutate();
-                    void atualizar((chave) => typeof chave === "string" && /^(calendar|check-ins)\//.test(chave));
+                    void atualizar((chave) => typeof chave === "string" && /^((calendar|check-ins)\/|pace$)/.test(chave));
                   }}
                 />
               ) : (

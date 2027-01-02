@@ -63,7 +63,7 @@ export function FazerCheckIn({ semana }: { semana: string }) {
       aoConcluir={(novo) => {
         setFeito(novo);
         void mutate(novo, { revalidate: false });
-        void atualizar((chave) => typeof chave === "string" && chave.startsWith("calendar/"));
+        void atualizar((chave) => typeof chave === "string" && /^(calendar\/|pace$)/.test(chave));
       }}
     />
   );

@@ -10,7 +10,7 @@ import { pulosIguais, Trilha } from "@/components/Trilha";
 import { Titulo } from "@/components/Titulo";
 import { api, useApi } from "@/lib/api";
 import { erroQueImpede } from "@/lib/erros";
-import { novaMeta, perguntasDe, planoDe, type Pergunta } from "@/lib/metas/rascunho";
+import { metaQueVolta, perguntasDe, planoDe, type Pergunta } from "@/lib/metas/rascunho";
 import type { Ciclo, Meta, Metas } from "@/lib/tipos";
 import { useEnvio } from "@/lib/useEnvio";
 
@@ -40,7 +40,7 @@ export function AtivarMeta({ id }: { id: string }) {
 
 function Montagem({ meta: doRadar, ciclo, aoAtivar }: { meta: Meta; ciclo: Ciclo; aoAtivar: () => Promise<unknown> }) {
   const router = useRouter();
-  const [meta, setMeta] = useState(() => ({ ...novaMeta(doRadar.area, doRadar.titulo, ciclo.fim, doRadar.id), porque: doRadar.porque ?? "" }));
+  const [meta, setMeta] = useState(() => metaQueVolta(doRadar, ciclo.fim));
   const [pergunta, setPergunta] = useState<Pergunta>(perguntasDe(meta)[0]);
   const { carregando, erro, enviar, limparErro } = useEnvio();
 

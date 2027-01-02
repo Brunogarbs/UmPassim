@@ -237,7 +237,19 @@ input:-webkit-autofill {
   animation: encher 300ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
+/* A barra do ritmo cresce da esquerda, levando a bolinha. */
+@keyframes andar {
+  from {
+    width: 0;
+  }
+}
+
+.andar {
+  animation: andar 800ms cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .andar,
   .encher,
   .pulo,
   .bolinha,

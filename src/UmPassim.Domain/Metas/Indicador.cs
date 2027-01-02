@@ -20,6 +20,21 @@ public sealed class Indicador : Entidade
 
     public IReadOnlyList<Medicao> Medicoes => _medicoes;
 
+    internal void MudarDesejado(decimal valor) => ValorDesejado = valor;
+
+    public Medicao? Ultima => _medicoes.MaxBy(m => m.Data);
+
+    /// <summary>Quanto ainda falta mudar. Zero quando chegou ou passou.</summary>
+    public decimal Distancia
+    {
+        get
+        {
+            var atual = Ultima?.Valor ?? ValorInicial;
+            var falta = ValorDesejado - atual;
+            return Math.Sign(falta) == -Math.Sign(ValorDesejado - ValorInicial) && ValorDesejado != ValorInicial ? 0 : Math.Abs(falta);
+        }
+    }
+
     public decimal? ValorEm(DateOnly data) => _medicoes.SingleOrDefault(m => m.Data == data)?.Valor;
 
     /// <summary>Uma medição por dia: medir de novo corrige a anterior. Nulo apaga.</summary>

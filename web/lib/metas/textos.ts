@@ -1,5 +1,5 @@
 import { data, nomeDaUnidade, numero, plural, quantidade, reais, tempo } from "@/lib/formato";
-import type { Meta, Previa, Subcategoria, Unidade } from "@/lib/tipos";
+import type { Meta, Plano, Previa, Subcategoria, TipoDeSaida, Unidade } from "@/lib/tipos";
 import { MEDIDAS, unidadeDe } from "./catalogo";
 import type { MetaEmMontagem } from "./rascunho";
 
@@ -92,6 +92,29 @@ export function resumoDaMeta(meta: Meta): string {
     parcela: plano.parcela ? [plano.parcela, plano.parcelaApertada!] : undefined,
     alvos: [meta.esporte ?? "", meta.ondeQuerChegar ?? "", ...meta.indicadores.map((i) => alvoDaMedida(i.medida, i.valorDesejado))],
   });
+}
+
+const MOTIVOS_DO_PLANO: Record<TipoDeSaida, string> = {
+  ChegarMaisTarde: "Chegar mais tarde",
+  DiminuirValor: "Valor menor",
+  ManterValorEData: "Mesmo valor e data",
+  SemanaMaisLeve: "Semana mais leve",
+  ManterPlano: "Recomeço da conta",
+  GuardarNoRadar: "",
+};
+
+/** Um plano do histórico da meta. */
+export function resumoDoPlano(plano: Plano): { nome: string; texto: string } {
+  return {
+    nome: plano.motivo ? MOTIVOS_DO_PLANO[plano.motivo] : plano.versao === 1 ? "Primeiro plano" : "Volta do Radar",
+    texto: `Desde ${data(plano.vigenteDesde)}. ${emUmaLinha({
+      prazo: plano.prazo,
+      unidade: plano.unidade ?? "Vez",
+      ritmo: plano.ritmoNormal ? [plano.ritmoNormal, plano.ritmoMinimo!] : undefined,
+      parcela: plano.parcela ? [plano.parcela, plano.parcelaApertada!] : undefined,
+      alvos: [plano.valorDesejado ? reais(plano.valorDesejado) : ""],
+    })}`,
+  };
 }
 
 /** O plano de uma meta em montagem, com as contas que vieram da Api. */

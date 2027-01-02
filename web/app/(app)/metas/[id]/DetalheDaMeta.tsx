@@ -11,9 +11,10 @@ import { Titulo } from "@/components/Titulo";
 import { MesAMes } from "@/components/semana/MesAMes";
 import { api, useApi } from "@/lib/api";
 import { erroQueImpede } from "@/lib/erros";
-import { data, numero, quantidade, reais } from "@/lib/formato";
+import { data, diaEMes, numero, quantidade, reais } from "@/lib/formato";
 import { MEDIDAS, nomeDoTipo } from "@/lib/metas/catalogo";
-import type { Meta, Metas } from "@/lib/tipos";
+import { resumoDoPlano } from "@/lib/metas/textos";
+import type { Meta, Metas, Plano } from "@/lib/tipos";
 import { useEnvio } from "@/lib/useEnvio";
 
 export function DetalheDaMeta({ id }: { id: string }) {
@@ -30,10 +31,10 @@ export function DetalheDaMeta({ id }: { id: string }) {
         <LinkBotao href="/">Ver minhas metas</LinkBotao>
       </div>
     );
-  return <Detalhe key={meta.id} meta={meta} vagas={situacao.vagas} aoSalvar={() => mutate()} />;
+  return <Detalhe key={meta.id} meta={meta} hoje={situacao.hoje} vagas={situacao.vagas} aoSalvar={() => mutate()} />;
 }
 
-function Detalhe({ meta, vagas, aoSalvar }: { meta: Meta; vagas: number; aoSalvar: () => Promise<unknown> }) {
+function Detalhe({ meta, hoje, vagas, aoSalvar }: { meta: Meta; hoje: string; vagas: number; aoSalvar: () => Promise<unknown> }) {
   const [editando, setEditando] = useState(false);
   const noRadar = meta.situacao === "Radar";
   return (
@@ -58,9 +59,12 @@ function Detalhe({ meta, vagas, aoSalvar }: { meta: Meta; vagas: number; aoSalva
           ) : (
             <>
               <Combinados meta={meta} />
+              {meta.plano!.motivo && meta.plano!.vigenteDesde > hoje && <p>Este plano começa em {diaEMes(meta.plano!.vigenteDesde)}. Até lá, vale o anterior.</p>}
               {meta.plano!.parcela !== null && <MesAMes meta={meta} />}
             </>
           )}
+          <Historico planos={[...(noRadar && meta.plano ? [meta.plano] : []), ...meta.planosAnteriores]} />
+          {!noRadar && (meta.plano!.unidade || meta.plano!.parcela !== null) && <LinkBotao href={`/metas/${meta.id}/replanejar`}>Mudar o plano</LinkBotao>}
           {meta.faltaDizerAondeChegar && <p>Falta dizer aonde você quer chegar com esta meta.</p>}
           <Botao variant="outline" onClick={() => setEditando(true)}>
             Editar textos
@@ -68,6 +72,27 @@ function Detalhe({ meta, vagas, aoSalvar }: { meta: Meta; vagas: number; aoSalva
         </>
       )}
     </div>
+  );
+}
+
+/** Os planos que a meta já teve. Nada se apaga. */
+function Historico({ planos }: { planos: Plano[] }) {
+  if (!planos.length) return null;
+  return (
+    <section>
+      <h2 className="text-[1.3125rem] font-bold">Planos anteriores</h2>
+      <ul className="mt-1 divide-y-2 border-b-2">
+        {planos.map((plano) => {
+          const { nome, texto } = resumoDoPlano(plano);
+          return (
+            <li key={plano.versao} className="py-3.5">
+              <p className="font-semibold">{nome}</p>
+              <p className="text-muted-foreground">{texto}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

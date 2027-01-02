@@ -96,7 +96,7 @@ public static class RegistrosEndpoints
             return Results.Ok(Array.Empty<MesResponse>());
 
         var guardado = (await acompanhamentos.DoDinheiroAsync(usuarioId, [meta], ct)).ToDictionary(r => r.Data, r => r.Quantidade);
-        return Results.Ok(CalendarioEndpoints.Fechamentos(meta, await agenda.HojeAsync(usuarioId, ct)).Reverse()
+        return Results.Ok(meta.Fechamentos(await agenda.HojeAsync(usuarioId, ct)).Reverse()
             .Select(f => new MesResponse(f, guardado.TryGetValue(f, out var valor) ? valor : null)));
     }
 

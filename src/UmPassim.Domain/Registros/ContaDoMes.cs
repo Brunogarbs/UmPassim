@@ -34,6 +34,10 @@ public sealed record ContaDoMes(decimal Falta, int MesesRestantes, decimal? Parc
             ? CalculoDeParcela.Quitar(falta, plano.JurosAoMes, meses, plano.PercentualApertado!.Value)
             : CalculoDeParcela.Juntar(falta, 0, meses, plano.PercentualApertado!.Value);
 
+    /// <summary>
+    /// Quanto falta depois do último mês da conta. Soma desde o primeiro plano: replanejar não apaga o que já foi guardado,
+    /// e corrigir um mês antigo continua valendo.
+    /// </summary>
     /// <param name="ate">Qualquer dia do último mês que entra na conta.</param>
     /// <param name="valorDoUltimo">Vale no lugar do que está registrado no último mês.</param>
     private static decimal FaltaDepoisDe(Meta meta, Plano plano, IEnumerable<Registro> registros, DateOnly ate, decimal? valorDoUltimo = null)
@@ -42,14 +46,19 @@ public sealed record ContaDoMes(decimal Falta, int MesesRestantes, decimal? Parc
         if (valorDoUltimo is { } valor)
             porMes[(ate.Year, ate.Month)] = valor;
 
+        var inicio = meta.ComecouEm!.Value;
         var valores = new List<decimal>();
-        for (var mes = new DateOnly(plano.VigenteDesde.Year, plano.VigenteDesde.Month, 1); mes <= ate; mes = mes.AddMonths(1))
+        for (var mes = new DateOnly(inicio.Year, inicio.Month, 1); mes <= ate; mes = mes.AddMonths(1))
             valores.Add(porMes.GetValueOrDefault((mes.Year, mes.Month)));
 
         return EhDivida(meta)
             ? Math.Round(Divida.Saldo(plano.ValorDesejado!.Value, plano.JurosAoMes, valores), 2, MidpointRounding.AwayFromZero)
             : Math.Max(0, plano.ValorDesejado!.Value - plano.ValorInicial!.Value - valores.Sum());
     }
+
+    /// <summary>Quanto falta pelo plano de hoje, contando até o último mês fechado.</summary>
+    internal static decimal FaltaEm(Meta meta, IEnumerable<Registro> registros, DateOnly hoje) =>
+        FaltaDepoisDe(meta, meta.PlanoVigente!, registros, FechamentoDoMes.De(hoje) <= hoje ? hoje : hoje.AddMonths(-1));
 
     private static bool EhDivida(Meta meta) => meta.Subcategoria == Subcategoria.QuitarDivida;
 }

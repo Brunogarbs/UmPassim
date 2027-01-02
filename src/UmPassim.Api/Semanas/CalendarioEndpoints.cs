@@ -63,18 +63,9 @@ public static class CalendarioEndpoints
         var informados = guardado.Select(r => (r.MetaId, r.Data)).ToHashSet();
         return [.. from meta in metas
             where meta.Tipo!.Acompanhamento == Acompanhamento.Dinheiro
-            from fechamento in Fechamentos(meta, hoje)
+            from fechamento in meta.Fechamentos(hoje)
             where !CheckIn.PodeFechar(Semana.De(fechamento), hoje) && !informados.Contains((meta.Id, fechamento))
             orderby fechamento
             select new MesSemValorResponse(meta.Id, meta.Titulo, fechamento)];
-    }
-
-    /// <summary>Os fechamentos da meta que já passaram, do mais antigo para o mais novo.</summary>
-    internal static IEnumerable<DateOnly> Fechamentos(Meta meta, DateOnly hoje)
-    {
-        var inicio = meta.Planos.Min(p => p.VigenteDesde);
-        for (var mes = new DateOnly(inicio.Year, inicio.Month, 1); FechamentoDoMes.De(mes) is var fechamento && fechamento <= hoje; mes = mes.AddMonths(1))
-            if (meta.PlanoDoMes(fechamento) is not null)
-                yield return fechamento;
     }
 }

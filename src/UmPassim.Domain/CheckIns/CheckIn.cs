@@ -35,6 +35,15 @@ public sealed class CheckIn : Entidade
     /// <summary>Do domingo da semana até o domingo seguinte. Depois disso ela se fecha sozinha, com o que foi marcado.</summary>
     public static bool PodeFechar(Semana semana, DateOnly hoje) => hoje >= semana.Fim && hoje <= semana.Fim.AddDays(7);
 
+    /// <summary>As semanas já fechadas, da mais antiga para a mais nova: com check-in feito ou com o período dele encerrado.</summary>
+    /// <param name="comCheckIn">As segundas-feiras das semanas que têm check-in.</param>
+    public static IEnumerable<Semana> Fechadas(DateOnly desde, DateOnly hoje, IReadOnlySet<DateOnly> comCheckIn)
+    {
+        for (var semana = Calendario.Semana.De(desde); semana.Fim <= hoje; semana = Calendario.Semana.De(semana.Inicio.AddDays(7)))
+            if (comCheckIn.Contains(semana.Inicio) || !PodeFechar(semana, hoje))
+                yield return semana;
+    }
+
     /// <summary>As semanas que dá para fechar hoje, da mais antiga para a mais nova: uma ou, no domingo, duas.</summary>
     public static IEnumerable<Semana> ParaFechar(DateOnly hoje) =>
         new[] { hoje.AddDays(-7), hoje }.Select(Calendario.Semana.De).Where(s => PodeFechar(s, hoje));

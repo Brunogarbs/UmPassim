@@ -1,6 +1,6 @@
 # UmPassim: especificação
 
-Atualizada em 01/01/2027. Protótipo clicável: https://claude.ai/artifact/7VtQXdZ8buPVdC6VaJsJUo
+Atualizada em 02/01/2027. Protótipo clicável: https://claude.ai/artifact/7VtQXdZ8buPVdC6VaJsJUo
 
 ## 1. Metas
 
@@ -87,6 +87,12 @@ No dinheiro, quem guardou pelo menos o mês apertado em **todos** os meses fecha
 | 6.000 de 10.002 (2.000 por mês, apertado de 2.334) | Rever |
 | 2.000 de 3.334, apertado de 60% (2.000) | Atencao |
 
+**Decidido na etapa 5:**
+
+- Semana fechada é a que teve check-in ou a que já passou do período de check-in.
+- Mês sem valor informado fica fora da conta até a pessoa contar quanto foi. Zero informado entra.
+- A tela convida a rever quando a meta está em `Rever` ou com o prazo vencido. Meta de dinheiro que já chegou ao valor não recebe convite.
+
 ## 5. Pulo da semana
 
 Considera só as metas semanais ativas naquela semana.
@@ -94,7 +100,7 @@ Considera só as metas semanais ativas naquela semana.
 - `Alto` (semana cheia): **todas** chegaram ao ritmo normal.
 - `Baixo` (semana mínima): **pelo menos metade** chegou ao mínimo.
 - `Nenhum` (semana parada): menos da metade.
-- Sem meta semanal: não há pulo nem sequência.
+- Sem meta semanal: não há pulo. A semana é pulada e **não quebra** a sequência.
 
 Alto e baixo mantêm a sequência de semanas. A semana atual mostra o pulo parcial, mas só conta para a sequência depois de fechada.
 
@@ -126,7 +132,20 @@ Com o prazo vencido, só `ChegarMaisTarde` aparece.
 
 **Semanal.** Saídas: `SemanaMaisLeve` (novo ritmo normal, menor que o atual; o mínimo desce junto se passar dele, nunca abaixo de 1), `ManterPlano` (recomeça a contagem) e `GuardarNoRadar` (libera a vaga).
 
-Escolher uma saída cria um **Plano** novo, com versão seguinte, motivo e `vigente desde`. O plano antigo não muda. `GuardarNoRadar` só muda a situação da meta.
+Escolher uma saída cria um **Plano** novo, com versão seguinte, motivo e `vigente desde`. O plano antigo não muda, só ganha a data em que foi encerrado. `GuardarNoRadar` muda a situação da meta e encerra o plano, sem criar outro.
+
+**Decidido na etapa 5:**
+
+- Qualquer meta semanal ou de dinheiro ativa pode mudar de plano pela página dela, mesmo sem convite. Peso e medidas não têm replanejamento.
+- O plano novo começa na próxima segunda-feira (semanal) ou no mês seguinte ao último que fechou (dinheiro). Até lá, vale o anterior.
+- Antes da resposta, `cabe` traz uma sugestão: a média feita no plano vigente ou, sem nenhum período fechado, o mínimo ou o mês apertado.
+- Para replanejar dinheiro, todo mês fechado precisa de valor informado.
+- Em `ChegarMaisTarde`, a parcela do plano é refeita para os meses inteiros: cabendo 3.334, são 11 meses de 3.091. O limite é de 30 anos.
+- O que foi guardado ou pago conta desde o primeiro plano. Só o ritmo recomeça.
+- Meta semanal com prazo vencido ganha prazo até o fim do ano em que o plano novo começa.
+- Meta guardada no Radar segue no calendário até a semana terminar, e o que foi feito fica. Ao voltar, ganha a versão seguinte do plano, já preenchida com as últimas respostas. O tipo não muda mais, para o histórico continuar valendo.
+- Quem envia uma saída diz de qual versão do plano partiu. Se o plano mudou enquanto isso, a API recusa em vez de gravar duas vezes.
+- Com ritmo de 1 hora, o texto é "1 hora já conta": o mínimo nunca fica abaixo de 1.
 
 ## 7. Check-in
 
@@ -146,7 +165,6 @@ Escolher uma saída cria um **Plano** novo, com versão seguinte, motivo e `vige
 - A semana pertence ao mês em que termina. "Em janeiro: 13 de 16" soma essas semanas.
 - No check-in do mês, dizer quanto guardou é obrigatório, e "não deu" grava zero. Mês que se fechou sozinho pode ser informado depois, na página da meta.
 - O valor "normal" oferecido é a parcela refeita com o que já foi guardado; o "apertado" é a porcentagem dela.
-- A sequência de semanas aparece na etapa 5.
 
 A meta de peso avisa quando o ritmo passa de 0,9 kg por semana: "É um ritmo rápido. Dê mais tempo à meta ou fale antes com um profissional de saúde."
 
@@ -157,7 +175,7 @@ A meta de peso avisa quando o ritmo passa de 0,9 kg por semana: "É um ritmo rá
 | Usuario | nome, e-mail, fuso, dia do check-in | tem ciclos |
 | Ciclo | título, início, fim | tem metas |
 | Meta | área, subcategoria, título, porquê, onde quer chegar, esporte, situação, data de inclusão | tem planos, registros e indicadores |
-| Plano | versão, vigente desde, prazo, ritmo normal, ritmo mínimo, valor desejado, valor inicial, parcela, percentual do mês apertado, juros, motivo | pertence a uma meta |
+| Plano | versão, vigente desde, prazo, ritmo normal, ritmo mínimo, valor desejado, valor inicial, parcela, percentual do mês apertado, juros, motivo, encerrado em | pertence a uma meta |
 | Indicador | nome, unidade, valor inicial, valor desejado | peso, medidas, livros e aulas |
 | Medicao | data, valor | pertence a um indicador |
 | Registro | data, quantidade | um por meta por dia (índice único) |
@@ -209,8 +227,6 @@ Site na Vercel, API no Render (Docker, Virgínia), banco no Neon. No plano gratu
 
 ## 12. Em aberto (perguntar, não decidir sozinho)
 
-- Pausar, concluir e abandonar uma meta: como funcionam e o que acontece com a vaga? Até lá, com 5 ativas, nada sai do Radar.
+- Pausar, concluir e abandonar uma meta: como funcionam e o que acontece com a vaga? Até lá, a vaga só é liberada ao guardar uma meta semanal no Radar.
 - Leitura e curso: em que momento a pessoa marca um livro ou o curso como terminado?
 - Uma meta criada no meio do mês já conta aquele mês na parcela? Hoje conta, mesmo se ela foi criada depois do último domingo.
-- Uma semana sem nenhuma meta semanal ativa, no meio de outras, quebra a sequência ou é ignorada? (etapa 5)
-- `docs/telas/Replanejar.dc.html` diz "30 minutos já contam" quando o ritmo é de 1 hora, mas o mínimo é 1. Acertar o texto na etapa 5.
