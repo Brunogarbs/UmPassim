@@ -2,11 +2,13 @@
 
 import { useState, type CSSProperties } from "react";
 import { Botao } from "@/components/Botao";
+import { PAPEL } from "@/components/Campo";
 import { Falta, Traco } from "@/components/metas/Pecas";
 import { Titulo } from "@/components/Titulo";
 import { AREAS, TODAS_AS_AREAS } from "@/lib/metas/catalogo";
 import { novaMeta, type Rascunho } from "@/lib/metas/rascunho";
 import type { Area } from "@/lib/tipos";
+import { cn } from "@/lib/utils";
 import { novoId } from "@/lib/uuid";
 
 const TAMANHO = 80;
@@ -79,7 +81,7 @@ export function Lista({ rascunho, vagas, maximo, prazo, aoMudar, aoVoltar, aoSeg
               e.preventDefault();
               incluir(area);
             }}
-            className="flex items-center gap-2"
+            className={cn(PAPEL, "mt-2 flex items-center gap-2 pr-1.5")}
           >
             <input
               type="text"
@@ -90,10 +92,10 @@ export function Lista({ rascunho, vagas, maximo, prazo, aoMudar, aoVoltar, aoSeg
               autoComplete="off"
               value={novas[area] ?? ""}
               onChange={(e) => setNovas({ ...novas, [area]: e.target.value })}
-              className="h-13 min-w-0 flex-1 bg-transparent text-[1.1875rem] caret-pessego placeholder:text-muted-foreground"
+              className="h-15 min-w-0 flex-1 bg-transparent pl-4.5 text-[1.1875rem] font-semibold caret-mata outline-none placeholder:font-normal placeholder:text-muted-foreground"
             />
             {novas[area]?.trim() ? (
-              <button type="submit" className="chegar min-h-11 rounded-full bg-pessego px-4 font-bold text-sombra">
+              <button type="submit" className="chegar min-h-12 rounded-[0.875rem] bg-pessego px-4 font-bold text-sombra">
                 {cheia ? "Pôr no Radar" : "Incluir"}
               </button>
             ) : null}

@@ -23,9 +23,6 @@ export function SeuRitmo() {
   const rever = data.metas.filter((m) => m.pedeRevisao);
   return (
     <div className="flex flex-col gap-7">
-      <LinkDeTexto href="/" className="-my-3 self-start">
-        Voltar
-      </LinkDeTexto>
       <Titulo titulo="Seu ritmo">{convite(rever.length) || "Cada meta, desde o começo do plano de hoje."}</Titulo>
       <Sequencia ritmo={data} />
       {data.metas.length > 0 ? (

@@ -1,7 +1,11 @@
 "use client";
 
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { PAPEL } from "@/components/Campo";
+import { Falta } from "@/components/Falta";
 import { cn } from "@/lib/utils";
+
+export { Falta };
 
 /** Resposta de tocar. Escolhida, fica pêssego e ganha a bolinha da marca. */
 export function Opcao({ escolhida, className, children, ...props }: ComponentProps<"button"> & { escolhida: boolean }) {
@@ -21,7 +25,7 @@ export function Opcao({ escolhida, className, children, ...props }: ComponentPro
   );
 }
 
-/** Campo de número em tamanho de resposta, com R$, % ou a unidade ao lado. */
+/** Campo de número em tamanho de resposta, com R$, % ou a unidade ao lado. Tocar em qualquer parte dele começa a escrever. */
 export function CampoDeNumero({
   rotulo,
   rotuloEscondido = false,
@@ -32,38 +36,30 @@ export function CampoDeNumero({
   ...props
 }: Omit<ComponentProps<"input">, "id"> & { rotulo: string; rotuloEscondido?: boolean; antes?: string; depois?: string; erro?: string }) {
   const id = useId();
+  const medida = "shrink-0 text-[1.125rem] font-semibold text-muted-foreground";
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
-      <label htmlFor={id} className={rotuloEscondido ? "sr-only" : "font-semibold"}>
-        {rotulo}
+    <div className={cn("min-w-0", className)}>
+      <label htmlFor={id} className={cn(PAPEL, "@container flex cursor-text flex-col px-4.5 py-2.5", erro && "border-pessego")}>
+        <span className={rotuloEscondido ? "sr-only" : "text-[0.9375rem] leading-tight font-semibold text-muted-foreground"}>{rotulo}</span>
+        <span className="flex items-baseline gap-2">
+          {antes && <span aria-hidden className={medida}>{antes}</span>}
+          <input
+            id={id}
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="0"
+            aria-label={rotulo}
+            aria-invalid={erro ? true : undefined}
+            aria-describedby={erro ? `${id}-erro` : undefined}
+            {...props}
+            className="field-sizing-content h-13 max-w-full min-w-[1ch] bg-transparent text-[1.75rem] font-extrabold caret-mata outline-none placeholder:text-muted-foreground/60 @[8.5rem]:text-[2.25rem]"
+          />
+          {depois && <span aria-hidden className={medida}>{depois}</span>}
+        </span>
       </label>
-      <div className={cn("flex items-baseline gap-2 border-b-[3px] transition-[border-color] focus-within:border-pessego", erro ? "border-pessego" : "border-input")}>
-        {antes && <span aria-hidden className="text-[1.3125rem] font-semibold text-muted-foreground">{antes}</span>}
-        <input
-          id={id}
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          placeholder="0"
-          aria-invalid={erro ? true : undefined}
-          aria-describedby={erro ? `${id}-erro` : undefined}
-          {...props}
-          className="h-16 w-full min-w-0 bg-transparent text-[2.25rem] font-extrabold caret-pessego outline-none placeholder:text-muted-foreground/60"
-        />
-        {depois && <span aria-hidden className="text-[1.3125rem] font-semibold text-muted-foreground">{depois}</span>}
-      </div>
       {erro && <Falta id={`${id}-erro`}>{erro}</Falta>}
     </div>
-  );
-}
-
-/** O que ainda falta para seguir. Acolhe: sem vermelho e sem "erro". */
-export function Falta({ id, children }: { id?: string; children: ReactNode }) {
-  return (
-    <p id={id} role="alert" className="mt-1.5 flex items-baseline gap-2.5 text-base font-semibold">
-      <span aria-hidden className="size-2 shrink-0 rounded-full bg-pessego" />
-      {children}
-    </p>
   );
 }
 

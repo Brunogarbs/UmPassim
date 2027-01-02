@@ -37,7 +37,7 @@ export function FormularioDeEntrada() {
   }
 
   return (
-    <Formulario erro={erro} onSubmit={aoEnviar} className="flex flex-col gap-6">
+    <Formulario erro={erro} onSubmit={aoEnviar} className="flex flex-col gap-5">
       <Titulo titulo="Que bom te ver de novo">Entre para continuar de onde parou.</Titulo>
       {!erro && parametros.get("confirmado") && <Aviso>E-mail confirmado! Agora é só entrar.</Aviso>}
       {!erro && parametros.get("redefinida") && <Aviso>Senha alterada. Entre com a nova senha.</Aviso>}
@@ -52,8 +52,8 @@ export function FormularioDeEntrada() {
         </Aviso>
       )}
       {mensagem && <Aviso>{mensagem}</Aviso>}
-      <Campo nome="email" rotulo="E-mail" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} erro={erro?.campo("email")} />
-      <CampoDeSenha nome="senha" rotulo="Senha" autoComplete="current-password" required value={senha} onChange={(e) => setSenha(e.target.value)} erro={erro?.campo("senha")} />
+      <Campo nome="email" rotulo="E-mail" type="email" autoComplete="username" enterKeyHint="next" required value={email} onChange={(e) => setEmail(e.target.value)} erro={erro?.campo("email")} />
+      <CampoDeSenha nome="senha" rotulo="Senha" autoComplete="current-password" enterKeyHint="go" required value={senha} onChange={(e) => setSenha(e.target.value)} erro={erro?.campo("senha")} />
       <Botao type="submit" carregando={carregando}>
         Entrar
       </Botao>
