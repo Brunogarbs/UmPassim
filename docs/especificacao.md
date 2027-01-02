@@ -31,7 +31,7 @@ Toda meta também tem título, porquê (opcional) e prazo. Meta semanal tem **ri
 - Sem "aonde quer chegar" a meta é criada, com um lembrete. O que entra em conta (valor, medidas, total de livros ou aulas, prazo e ritmo) é obrigatório.
 - Até concluir, as respostas ficam **só no aparelho**. Somem ao concluir ou ao sair da conta.
 - Sem vaga entre as 5, a meta vai para o Radar só com área e título. O plano é feito ao trazê-la para agora.
-- Limites: 50 metas no Radar, prazo de até 30 anos, 40 unidades por semana (leitura, 7 dias).
+- Limites: 50 metas no Radar, prazo de até 30 anos, 40 unidades por semana (treino e leitura, 7).
 - Tempo estimado da semana: 1h por treino, hora ou vez, 45 min por aula, 30 min por candidatura e 20 min por dia de leitura. As metas que já estão ativas entram na soma.
 
 ## 2. Ciclo, prazo e semana
@@ -130,12 +130,23 @@ Escolher uma saída cria um **Plano** novo, com versão seguinte, motivo e `vige
 
 ## 7. Check-in
 
-1. **Calendário do mês:** toca no dia e marca. Treino e leitura são sim ou não no dia; as outras unidades aceitam quantidade. Dia futuro fica bloqueado; dia passado pode ser corrigido.
+1. **Calendário do mês** (na tela inicial): toca no dia e marca. Treino e leitura são sim ou não no dia; as outras unidades aceitam quantidade. Dia futuro fica bloqueado; dia passado pode ser corrigido.
 2. **Fechar a semana**, no domingo:
    1. o que atrapalhou, só se alguma meta ficou abaixo do mínimo; opcional: FaltouTempo, Cansaco, Imprevisto, Viagem, Esqueci, PerdiAVontade; mostra o porquê da meta;
    2. no último domingo do mês: quanto guardou (normal, apertado, outro valor ou nada) e as medições, que podem ficar em branco;
    3. próxima semana: normal ou mínima;
    4. resultado: pulo, balanço das metas e plano da próxima semana.
+
+**Decidido na etapa 4:**
+
+- A semana pode ser fechada do domingo dela até o domingo seguinte, e o check-in pode ser refeito nesse período. Depois, ela **se fecha sozinha** com o que foi marcado, sem aviso de falha.
+- Corrigir um dia de semana já fechada é permitido, e o pulo dela se ajusta.
+- Escolher a semana mínima muda o plano mostrado, não a regra: cumprir o mínimo dá pulo baixo.
+- As marcações começam na primeira semana da meta. Limite por dia: 1 em treino e leitura, 24 horas, 40 nas outras unidades.
+- A semana pertence ao mês em que termina. "Em janeiro: 13 de 16" soma essas semanas.
+- No check-in do mês, dizer quanto guardou é obrigatório, e "não deu" grava zero. Mês que se fechou sozinho pode ser informado depois, na página da meta.
+- O valor "normal" oferecido é a parcela refeita com o que já foi guardado; o "apertado" é a porcentagem dela.
+- A sequência de semanas aparece na etapa 5.
 
 A meta de peso avisa quando o ritmo passa de 0,9 kg por semana: "É um ritmo rápido. Dê mais tempo à meta ou fale antes com um profissional de saúde."
 
@@ -173,9 +184,12 @@ Todas as outras rotas exigem login.
 | `POST /goals/preview` | as contas de até 5 planos, sem gravar, com o que falta responder |
 | `POST /goals` · `PUT /goals/{id}` | cria uma ou mais metas, todas ou nenhuma (sem plano, vão para o Radar) · corrige os textos |
 | `POST /goals/{id}/activate` | tira do Radar, valida o limite de 5 |
-| `GET /calendar/{ano}/{mes}` | registros do mês e pulo de cada semana |
-| `PUT /goals/{id}/entries/{data}` | grava a quantidade do dia; zero apaga |
-| `POST /check-ins` | fecha a semana e, se for o caso, o mês |
+| `GET /calendar/{ano}/{mes}` | registros do mês, pulo de cada semana e o que dá para fechar |
+| `PUT /goals/{id}/entries/{data}` | grava a quantidade do dia (zero apaga) ou o valor do mês que fecha nele (zero fica) |
+| `POST /goals/{id}/entries/{data}/preview` | a conta do mês com um valor ainda não gravado |
+| `GET /goals/{id}/months` | quanto guardou em cada mês fechado |
+| `GET /check-ins/{semana}` | o que o check-in pergunta e, depois de feito, o resultado |
+| `POST /check-ins` | fecha a semana e, se for o caso, o mês; repetir refaz |
 | `GET /pace` | ritmo, sequência e metas a rever |
 | `POST /goals/{id}/replan/preview` | recebe quanto cabe e devolve as saídas |
 | `POST /goals/{id}/plans` | grava a saída escolhida |
@@ -197,6 +211,6 @@ Site na Vercel, API no Render (Docker, Virgínia), banco no Neon. No plano gratu
 
 - Pausar, concluir e abandonar uma meta: como funcionam e o que acontece com a vaga? Até lá, com 5 ativas, nada sai do Radar.
 - Leitura e curso: em que momento a pessoa marca um livro ou o curso como terminado?
-- Uma meta criada no meio do mês já conta aquele mês na parcela? Hoje conta.
+- Uma meta criada no meio do mês já conta aquele mês na parcela? Hoje conta, mesmo se ela foi criada depois do último domingo.
 - Uma semana sem nenhuma meta semanal ativa, no meio de outras, quebra a sequência ou é ignorada? (etapa 5)
 - `docs/telas/Replanejar.dc.html` diz "30 minutos já contam" quando o ritmo é de 1 hora, mas o mínimo é 1. Acertar o texto na etapa 5.
