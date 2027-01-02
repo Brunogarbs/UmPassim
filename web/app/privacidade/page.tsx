@@ -26,6 +26,7 @@ export default function PaginaPrivacidade() {
         <Secao titulo="O que guardamos">
           <p>Seu nome, seu e-mail, o fuso horário do seu aparelho e sua senha. A senha fica embaralhada (hash): ninguém consegue lê-la.</p>
           <p>Também o que você escreve nas suas metas: os textos, os prazos, os ritmos e, se a meta pedir, valores em dinheiro, peso e medidas.</p>
+          <p>E o que você registra no dia a dia: o que marcou no calendário, quanto guardou, as medidas e o que atrapalhou a semana, se quiser contar.</p>
           <p>Enquanto você monta um plano, as respostas ficam só no seu aparelho. Elas somem dele quando você conclui ou sai da conta.</p>
         </Secao>
 

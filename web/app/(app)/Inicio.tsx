@@ -6,15 +6,17 @@ import { LinkBotao, LinkDeTexto } from "@/components/Botao";
 import { Carregando } from "@/components/Carregando";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { Pulo } from "@/components/Marca";
+import { Calendario } from "@/components/semana/Calendario";
 import { Titulo } from "@/components/Titulo";
 import { useApi } from "@/lib/api";
 import { erroQueImpede } from "@/lib/erros";
 import { diaEMes } from "@/lib/formato";
+import { nomeDoMes } from "@/lib/semana/datas";
 import { nomeDoTipo } from "@/lib/metas/catalogo";
 import { lerRascunho } from "@/lib/metas/guardado";
 import { RASCUNHO_VAZIO } from "@/lib/metas/rascunho";
 import { resumoDaMeta } from "@/lib/metas/textos";
-import type { Meta, Metas, Usuario } from "@/lib/tipos";
+import type { Calendario as DadosDoMes, Meta, Metas, Usuario } from "@/lib/tipos";
 
 /** O rascunho não muda enquanto esta tela está aberta. */
 const semAvisos = () => () => {};
@@ -50,11 +52,13 @@ function Conteudo({ eu, situacao }: { eu: Usuario; situacao: Metas }) {
       </div>
     );
 
-  const comecam = ativas.map((m) => m.plano!).filter((p) => p.unidade && p.vigenteDesde > situacao.hoje);
-  const inicio = comecam.length === ativas.filter((m) => m.plano!.unidade).length ? comecam.map((p) => p.vigenteDesde).sort()[0] : undefined;
+  const primeiroDia = ativas.filter((m) => m.plano!.unidade).map((m) => m.plano!.vigenteDesde).sort()[0];
+  const aindaVai = primeiroDia > situacao.hoje;
   return (
     <div className="flex flex-col gap-8">
-      <Titulo titulo={oi}>{inicio ? `Sua primeira semana começa segunda, ${diaEMes(inicio)}.` : `Suas metas de ${situacao.ciclo.titulo}.`}</Titulo>
+      <Titulo titulo={oi}>{aindaVai ? `Sua primeira semana começa segunda, ${diaEMes(primeiroDia)}. Nesse dia, o calendário abre para você marcar.` : primeiroDia ? "O que você fez hoje?" : `Suas metas de ${situacao.ciclo.titulo}.`}</Titulo>
+      {primeiroDia && <Calendario hoje={situacao.hoje} primeiroDia={primeiroDia} />}
+      <DoMes hoje={situacao.hoje} sozinho={!primeiroDia} />
       {ativas.length > 0 && (
         <section>
           <h2 className="text-[1.3125rem] font-bold">Suas metas</h2>
@@ -87,6 +91,27 @@ function Conteudo({ eu, situacao }: { eu: Usuario; situacao: Metas }) {
         <LinkDeTexto href="/metas/nova" className="self-center">
           {situacao.vagas > 0 ? "Nova meta" : "Guardar outra no Radar"}
         </LinkDeTexto>
+      )}
+    </div>
+  );
+}
+
+/** O que se informa uma vez por mês: o check-in de quem só tem metas mensais e o mês que passou sem valor. */
+function DoMes({ hoje, sozinho }: { hoje: string; sozinho: boolean }) {
+  const { data } = useApi<DadosDoMes>(`calendar/${Number(hoje.slice(0, 4))}/${Number(hoje.slice(5, 7))}`);
+  const fechar = sozinho ? data?.paraFechar.at(-1) : undefined;
+  const pendente = data?.mesesSemValor[0];
+  if (!fechar && !pendente) return null;
+  return (
+    <div className="flex flex-col gap-3">
+      {fechar && <LinkBotao href={`/check-in/${fechar.inicio}`}>{fechar.feito ? "Rever o check-in do mês" : "Fechar o mês"}</LinkBotao>}
+      {pendente && (
+        <Link href={`/metas/${pendente.metaId}`} className="flex items-center gap-3.5 rounded-3xl bg-salvia p-5 font-semibold hover:underline">
+          <span aria-hidden className="size-3 shrink-0 rounded-full bg-pessego" />
+          <span className="min-w-0 break-words">
+            Quer contar quanto guardou em {nomeDoMes(pendente.fechamento)} para {pendente.titulo}?
+          </span>
+        </Link>
       )}
     </div>
   );

@@ -27,7 +27,7 @@ export const reais = (valor: number) => "R$ " + valor.toLocaleString("pt-BR", { 
 /** "2027-12-31" vira "31/12/2027". Sem Date, que mudaria o dia conforme o fuso. */
 export const data = (iso: string) => iso.split("-").reverse().join("/");
 
-const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+export const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 /** "2027-01-04" vira "4 de janeiro". */
 export function diaEMes(iso: string): string {

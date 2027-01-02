@@ -8,6 +8,7 @@ import { Carregando } from "@/components/Carregando";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { Formulario } from "@/components/Formulario";
 import { Titulo } from "@/components/Titulo";
+import { MesAMes } from "@/components/semana/MesAMes";
 import { api, useApi } from "@/lib/api";
 import { erroQueImpede } from "@/lib/erros";
 import { data, numero, quantidade, reais } from "@/lib/formato";
@@ -55,7 +56,10 @@ function Detalhe({ meta, vagas, aoSalvar }: { meta: Meta; vagas: number; aoSalva
               <p>Está guardada no Radar. Você já tem 5 metas em andamento; quando abrir uma vaga, dá para trazer esta.</p>
             )
           ) : (
-            <Combinados meta={meta} />
+            <>
+              <Combinados meta={meta} />
+              {meta.plano!.parcela !== null && <MesAMes meta={meta} />}
+            </>
           )}
           {meta.faltaDizerAondeChegar && <p>Falta dizer aonde você quer chegar com esta meta.</p>}
           <Botao variant="outline" onClick={() => setEditando(true)}>

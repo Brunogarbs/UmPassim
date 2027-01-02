@@ -44,7 +44,7 @@ export function premissasDoTempo(previas: Previa[]): string {
   return premissas.size ? `Contamos ${new Intl.ListFormat("pt-BR").format(premissas)}.` : "É a soma das suas horas de estudo.";
 }
 
-const RITMO_RAPIDO = "É um ritmo rápido. Dê mais tempo à meta ou fale antes com um profissional de saúde.";
+export const RITMO_RAPIDO = "É um ritmo rápido. Dê mais tempo à meta ou fale antes com um profissional de saúde.";
 
 /** Quanto cada medida muda por mês até o prazo. */
 export function contaDasMedidas({ medidas }: Previa): { texto: string; cuidado?: string }[] {
